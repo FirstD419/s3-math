@@ -1,0 +1,2499 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>數感實驗室 · 第 6 章：三角形的特殊線與四心（HK S3 深度互動課）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --c-circum: #2563eb;
+      --c-in: #e11d48;
+      --c-cent: #059669;
+      --c-ortho: #7c3aed;
+      --c-euler: #d97706;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Noto Sans TC', 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang HK', 'Microsoft JhengHei', sans-serif;
+      background: linear-gradient(180deg, #f0f6ff 0%, #f8fafc 40%, #f1f5f9 100%);
+      color: #0f172a;
+      min-height: 100vh;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.08);
+    }
+    .touch-canvas {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .drag-node {
+      cursor: grab;
+      transition: r 0.15s ease;
+    }
+    .drag-node:active { cursor: grabbing; }
+    input[type="range"].clean-range {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      outline: none;
+    }
+    input[type="range"].clean-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #2563eb;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.45);
+      cursor: pointer;
+    }
+    input[type="range"].clean-range::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #2563eb;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.45);
+      cursor: pointer;
+    }
+    .wave-bar {
+      display: inline-block;
+      width: 3px;
+      border-radius: 2px;
+      background: #34d399;
+      animation: wavePulse 0.9s ease-in-out infinite;
+    }
+    .wave-bar:nth-child(1) { height: 7px; animation-delay: 0s; }
+    .wave-bar:nth-child(2) { height: 14px; animation-delay: 0.15s; }
+    .wave-bar:nth-child(3) { height: 10px; animation-delay: 0.3s; }
+    .wave-bar:nth-child(4) { height: 16px; animation-delay: 0.45s; }
+    @keyframes wavePulse {
+      0%, 100% { transform: scaleY(0.4); opacity: 0.7; }
+      50% { transform: scaleY(1.0); opacity: 1; }
+    }
+    .fade-in {
+      animation: fadeInUp 0.25s ease-out;
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (max-width: 640px) {
+      .hide-xs { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="min-h-screen flex flex-col">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200">
+      <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white font-black shadow-sm">
+            △
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-extrabold tracking-wider uppercase px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">HK S3 · CH 6</span>
+              <span id="hdrBrand" class="text-xs font-bold text-slate-500">數感實驗室</span>
+            </div>
+            <h1 id="hdrTitle" class="text-base sm:text-lg font-black text-slate-900 leading-tight">三角形的特殊線與四心</h1>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="flex bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-bold" id="langSwitch">
+            <button data-lang="zh" onclick="setLang('zh')" class="px-2.5 py-1 rounded-lg transition">繁中</button>
+            <button data-lang="bi" onclick="setLang('bi')" class="px-2.5 py-1 rounded-lg transition">繁英</button>
+            <button data-lang="en" onclick="setLang('en')" class="px-2.5 py-1 rounded-lg transition">EN</button>
+          </div>
+          <div id="progressBadge" class="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-extrabold"></div>
+        </div>
+      </div>
+
+      <!-- 6-Step Progress Navigation -->
+      <nav class="border-t border-slate-100 bg-slate-50/70">
+        <div class="max-w-6xl mx-auto px-3 py-2 overflow-x-auto">
+          <div id="stepNav" class="flex items-center gap-1.5 min-w-max"></div>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Main Stage -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+      <div id="mainStage" class="fade-in"></div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 bg-white/80 mt-8">
+      <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+        <span id="footerLeft">數感實驗室 · 香港中三數學（度量、圖形與空間）互動微課</span>
+        <span id="footerRight">支援滑鼠及 iPad 觸控拖曳 · 建議以 Chrome / Edge 體驗粵語旁白</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    /* ========================================================================
+       1. Global State & Language Utilities
+       ======================================================================== */
+    const App = {
+      lang: 'zh', // 'zh' | 'bi' | 'en'
+      step: 1,    // 1..6
+
+      // Step 1 (Animated Intro)
+      introAct: 0,
+      introPlaying: true,
+      introProgress: 0, // 0..1 within current act (4 beats of 0.25 each)
+      introSpeed: 0.5,  // Default 0.5x slow playback
+      introSubs: true,  // Default Subtitle ON
+      introVoice: true, // Default Cantonese Voiceover ON
+      introSpeaking: false,
+      introVoiceBlocked: false,
+      introScrubbing: false,
+      introSpeechStartedAt: 0,
+      introLastSpokenKey: '',
+      introRaf: null,
+      introLastTs: 0,
+
+      // Step 2 (Derivation)
+      derivTab: 'O', // 'O' | 'I' | 'G' | 'H'
+      derivStep: 0,  // 0..3
+      derivAuto: false,
+      derivTimer: null,
+
+      // Step 3 (Interactive Lab)
+      labPts: {
+        A: { x: 350, y: 80 },
+        B: { x: 160, y: 345 },
+        C: { x: 540, y: 345 }
+      },
+      labShow: { O: true, I: false, G: false, H: false, euler: false, angles: true },
+      labDragKey: null,
+      labAnimRaf: null,
+      labMissions: { edgeO: false, outH: false, coincide: false },
+
+      // Step 4 (Video + Real Teacher Embed)
+      vidMode: 'anim', // 'anim' | 'real'
+      vidPlaying: false,
+      vidTime: 0,      // 0..72s base time
+      vidSpeed: 0.5,   // Default 0.5x slow playback
+      vidSubs: true,
+      vidVoice: true,
+      vidSpeaking: false,
+      vidVoices: [],
+      vidSelectedVoice: '',
+      vidHasCantonese: false,
+      vidLastSpokenIdx: -1,
+      voiceRetryCount: 0,
+      voiceRetryTimer: null,
+      speechStartTimer: null,
+      speechTimeoutTimer: null,
+      speechWatchdogTimer: null,
+      activeUtterance: null,
+      vidRaf: null,
+      vidLastTs: 0,
+      realVideoUrl: '',
+      realVideoType: '', // 'youtube' | 'file'
+
+      // Step 5 (Trap Buster)
+      trapAngle: 68, // deg for trap 1 interactive demo
+      trap4ShowCorrect: false,
+      trapAnswers: {}, // idx -> selected
+      trapDefused: {}, // idx -> boolean
+
+      // Step 6 (Micro Quiz)
+      quizIdx: 0,
+      quizDone: false,
+      quizAnswers: {}, // qIdx -> { correct, val }
+      quizDragC: { x: 460, y: 120 },
+      quizDragging: false
+    };
+
+    function T(zh, en) {
+      if (App.lang === 'zh') return zh;
+      if (App.lang === 'en') return en;
+      return `${zh} <span class="text-[0.82em] opacity-75 font-semibold">(${en})</span>`;
+    }
+    function Tplain(zh, en) {
+      if (App.lang === 'zh') return zh;
+      if (App.lang === 'en') return en;
+      return `${zh} / ${en}`;
+    }
+    function escHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function cancelAllSpeech() {
+      if (App.speechStartTimer) { clearTimeout(App.speechStartTimer); App.speechStartTimer = null; }
+      if (App.speechTimeoutTimer) { clearTimeout(App.speechTimeoutTimer); App.speechTimeoutTimer = null; }
+      if (App.speechWatchdogTimer) { clearTimeout(App.speechWatchdogTimer); App.speechWatchdogTimer = null; }
+      App.activeUtterance = null;
+      App.introSpeaking = false;
+      App.vidSpeaking = false;
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      updateWaveUI();
+    }
+
+    function stopAllLoops() {
+      if (App.introRaf) { cancelAnimationFrame(App.introRaf); App.introRaf = null; }
+      if (App.derivTimer) { clearInterval(App.derivTimer); App.derivTimer = null; }
+      App.derivAuto = false;
+      if (App.vidRaf) { cancelAnimationFrame(App.vidRaf); App.vidRaf = null; }
+      if (App.labAnimRaf) { cancelAnimationFrame(App.labAnimRaf); App.labAnimRaf = null; }
+      App.introLastSpokenKey = '';
+      App.vidLastSpokenIdx = -1;
+      App.vidPlaying = false;
+      cancelAllSpeech();
+    }
+
+    /* ========================================================================
+       2. Pure 2D Geometry Engine
+       ======================================================================== */
+    function dist(p, q) {
+      return Math.hypot(p.x - q.x, p.y - q.y);
+    }
+    function mid(p, q) {
+      return { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 };
+    }
+    function clamp(v, lo, hi) {
+      return Math.max(lo, Math.min(hi, v));
+    }
+    function easeOutCubic(t) {
+      const x = clamp(t, 0, 1);
+      return 1 - Math.pow(1 - x, 3);
+    }
+    function lineIntersect(p1, p2, p3, p4) {
+      const d = (p1.x - p2.x) * (p3.y - p4.y) - (p1.y - p2.y) * (p3.x - p4.x);
+      if (Math.abs(d) < 1e-6) return null;
+      const t = ((p1.x - p3.x) * (p3.y - p4.y) - (p1.y - p3.y) * (p3.x - p4.x)) / d;
+      return { x: p1.x + t * (p2.x - p1.x), y: p1.y + t * (p2.y - p1.y) };
+    }
+    function footOfPerp(P, A, B) {
+      const dx = B.x - A.x, dy = B.y - A.y;
+      const lenSq = dx * dx + dy * dy;
+      if (lenSq < 1e-6) return { x: A.x, y: A.y };
+      const t = ((P.x - A.x) * dx + (P.y - A.y) * dy) / lenSq;
+      return { x: A.x + t * dx, y: A.y + t * dy };
+    }
+    function triArea(A, B, C) {
+      return Math.abs((B.x - A.x) * (C.y - A.y) - (C.x - A.x) * (B.y - A.y)) / 2;
+    }
+    function computeCentres(A, B, C) {
+      const a = dist(B, C), b = dist(C, A), c = dist(A, B);
+      const area = triArea(A, B, C);
+      // Circumcentre via perp bisectors
+      const mAB = mid(A, B), mAC = mid(A, C);
+      const pAB = { x: mAB.x - (B.y - A.y), y: mAB.y + (B.x - A.x) };
+      const pAC = { x: mAC.x - (C.y - A.y), y: mAC.y + (C.x - A.x) };
+      const O = lineIntersect(mAB, pAB, mAC, pAC) || { x: (A.x + B.x + C.x) / 3, y: (A.y + B.y + C.y) / 3 };
+      const R = dist(O, A);
+      // Incentre
+      const perim = a + b + c || 1;
+      const I = {
+        x: (a * A.x + b * B.x + c * C.x) / perim,
+        y: (a * A.y + b * B.y + c * C.y) / perim
+      };
+      const r = (2 * area) / perim;
+      // Centroid
+      const G = { x: (A.x + B.x + C.x) / 3, y: (A.y + B.y + C.y) / 3 };
+      // Orthocentre H = A + B + C - 2O (exact Euler identity)
+      const H = { x: A.x + B.x + C.x - 2 * O.x, y: A.y + B.y + C.y - 2 * O.y };
+      // Angles in degrees
+      const angA = (Math.acos(clamp((b * b + c * c - a * a) / (2 * b * c || 1), -1, 1)) * 180) / Math.PI;
+      const angB = (Math.acos(clamp((a * a + c * c - b * b) / (2 * a * c || 1), -1, 1)) * 180) / Math.PI;
+      const angC = 180 - angA - angB;
+      return { O, R, I, r, G, H, a, b, c, area, angA, angB, angC };
+    }
+    function pointToSegDist(P, A, B) {
+      const dx = B.x - A.x, dy = B.y - A.y;
+      const lenSq = dx * dx + dy * dy;
+      if (lenSq < 1e-6) return dist(P, A);
+      const t = clamp(((P.x - A.x) * dx + (P.y - A.y) * dy) / lenSq, 0, 1);
+      return dist(P, { x: A.x + t * dx, y: A.y + t * dy });
+    }
+    function classifyPoint(P, A, B, C, tol = 4.5) {
+      const minD = Math.min(pointToSegDist(P, A, B), pointToSegDist(P, B, C), pointToSegDist(P, C, A));
+      if (minD <= tol) return 'edge';
+      const sign = (p1, p2, p3) => (p1.x - p3.x) * (p2.y - p3.y) - (p2.x - p3.x) * (p1.y - p3.y);
+      const d1 = sign(P, A, B), d2 = sign(P, B, C), d3 = sign(P, C, A);
+      const hasNeg = (d1 < 0) || (d2 < 0) || (d3 < 0);
+      const hasPos = (d1 > 0) || (d2 > 0) || (d3 > 0);
+      return !(hasNeg && hasPos) ? 'inside' : 'outside';
+    }
+    function rightAngleMark(V, P1, P2, size = 10, color = '#475569') {
+      const d1 = dist(V, P1) || 1, d2 = dist(V, P2) || 1;
+      const u1 = { x: (P1.x - V.x) / d1 * size, y: (P1.y - V.y) / d1 * size };
+      const u2 = { x: (P2.x - V.x) / d2 * size, y: (P2.y - V.y) / d2 * size };
+      const pA = { x: V.x + u1.x, y: V.y + u1.y };
+      const pB = { x: V.x + u1.x + u2.x, y: V.y + u1.y + u2.y };
+      const pC = { x: V.x + u2.x, y: V.y + u2.y };
+      return `<path d="M ${pA.x} ${pA.y} L ${pB.x} ${pB.y} L ${pC.x} ${pC.y}" fill="none" stroke="${color}" stroke-width="1.8" />`;
+    }
+    function extendedLine(p1, p2, ext = 900) {
+      const d = dist(p1, p2) || 1;
+      const ux = (p2.x - p1.x) / d, uy = (p2.y - p1.y) / d;
+      return {
+        x1: p1.x - ux * ext, y1: p1.y - uy * ext,
+        x2: p2.x + ux * ext, y2: p2.y + uy * ext
+      };
+    }
+
+    /* ========================================================================
+       3. Cantonese Web Speech Engine (Chrome / Edge Optimized)
+       ======================================================================== */
+    function getVoicePriority(v) {
+      const lang = (v.lang || '').toLowerCase().replace(/_/g, '-');
+      const name = (v.name || '').toLowerCase();
+      if (name.includes('hiugaai') || name.includes('曉佳')) return 100;
+      if (name.includes('hiumaan') || name.includes('曉曼')) return 98;
+      if (name.includes('wanlung') || name.includes('雲龍')) return 96;
+      if (name.includes('google') && (lang.includes('hk') || lang.includes('yue') || /粵語|cantonese/.test(name))) return 94;
+      if (name.includes('sin-ji') || name.includes('sinji')) return 92;
+      if (lang === 'zh-hk' || lang.startsWith('yue')) return 85;
+      if (/cantonese|香港|粵語|廣東話/.test(name)) return 80;
+      if (lang.startsWith('zh-tw')) return 20;
+      if (lang.startsWith('zh')) return 10;
+      return 0;
+    }
+
+    function detectCantoneseVoices() {
+      if (!('speechSynthesis' in window)) {
+        updateVoiceUIElements();
+        return;
+      }
+      const all = window.speechSynthesis.getVoices() || [];
+      const scored = all.map(v => ({ v, score: getVoicePriority(v) }));
+      const yueList = scored.filter(x => x.score >= 80).sort((a, b) => b.score - a.score).map(x => x.v);
+      const otherList = scored.filter(x => x.score < 80).sort((a, b) => b.score - a.score).map(x => x.v);
+
+      App.vidHasCantonese = yueList.length > 0;
+      App.vidVoices = [...yueList, ...otherList];
+
+      const currentIsYue = yueList.some(v => v.name === App.vidSelectedVoice);
+      if (yueList.length > 0 && !currentIsYue) {
+        App.vidSelectedVoice = yueList[0].name;
+      } else if (!App.vidSelectedVoice && App.vidVoices.length > 0) {
+        App.vidSelectedVoice = App.vidVoices[0].name;
+      }
+      updateVoiceUIElements();
+    }
+
+    function initCantoneseVoiceEngine() {
+      if (!('speechSynthesis' in window)) {
+        updateVoiceUIElements();
+        return;
+      }
+      window.speechSynthesis.onvoiceschanged = () => detectCantoneseVoices();
+      detectCantoneseVoices();
+      if (!App.vidHasCantonese && !App.voiceRetryTimer && App.voiceRetryCount < 10) {
+        App.voiceRetryTimer = setInterval(() => {
+          App.voiceRetryCount++;
+          detectCantoneseVoices();
+          if (App.vidHasCantonese || App.voiceRetryCount >= 10) {
+            clearInterval(App.voiceRetryTimer);
+            App.voiceRetryTimer = null;
+          }
+        }, 400);
+      }
+    }
+
+    function populateVoiceDropdown(sel) {
+      if (!App.vidVoices.length) {
+        sel.innerHTML = `<option value="">${Tplain('系統預設語音','System Default')}</option>`;
+        return;
+      }
+      sel.innerHTML = App.vidVoices.slice(0, 15).map(v => {
+        const safeName = escHtml(v.name);
+        return `<option value="${safeName}" ${v.name === App.vidSelectedVoice ? 'selected' : ''}>${safeName} (${escHtml(v.lang)})</option>`;
+      }).join('');
+    }
+
+    function updateVoiceUIElements() {
+      ['introVoiceSelect', 'vidVoiceSelect'].forEach(id => {
+        const sel = document.getElementById(id);
+        if (sel) populateVoiceDropdown(sel);
+      });
+      const tipHtml = App.vidHasCantonese
+        ? `<span class="text-emerald-400">✓ ${Tplain('已偵測香港粵語語音包','HK Cantonese voice ready')}</span>`
+        : `<span class="text-amber-300">⚠️ ${Tplain('暫未偵測到粵語語音包；請改用 Chrome / Edge 開啟，並保留粵語字幕','No Cantonese voice detected; open in Chrome / Edge or use subtitles')}</span>`;
+      ['introVoiceTip', 'vidVoiceTip'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = tipHtml;
+      });
+      const blockEl = document.getElementById('introBlockHint');
+      if (blockEl) {
+        if (App.introVoiceBlocked && App.introVoice) {
+          blockEl.textContent = Tplain('瀏覽器限制自動發聲，請按「讀出本句」解鎖', 'Tap "Read / Test" to enable audio');
+          blockEl.classList.remove('hidden');
+        } else {
+          blockEl.classList.add('hidden');
+        }
+      }
+    }
+
+    function getTTSRate(speed) {
+      const map = { 0.5: 0.8, 0.75: 0.9, 1: 1.0, 1.25: 1.15, 1.5: 1.3 };
+      return map[speed] || 0.9;
+    }
+
+    function speakCantoneseText(text, speed, source = 'vid') {
+      if (!('speechSynthesis' in window) || !text) return;
+      if (source === 'intro' && !App.introVoice) return;
+      if (source === 'vid' && !App.vidVoice) return;
+      if (!App.vidVoices.length) detectCantoneseVoices();
+
+      if (App.speechStartTimer) { clearTimeout(App.speechStartTimer); App.speechStartTimer = null; }
+      if (App.speechTimeoutTimer) { clearTimeout(App.speechTimeoutTimer); App.speechTimeoutTimer = null; }
+      if (App.speechWatchdogTimer) { clearTimeout(App.speechWatchdogTimer); App.speechWatchdogTimer = null; }
+
+      const wasBusy = window.speechSynthesis.speaking || window.speechSynthesis.pending;
+      try {
+        window.speechSynthesis.cancel();
+        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+      } catch (e) {}
+
+      const u = new SpeechSynthesisUtterance(text);
+      const chosen = App.vidVoices.find(v => v.name === App.vidSelectedVoice);
+      if (chosen) {
+        u.voice = chosen;
+        u.lang = chosen.lang || 'zh-HK';
+      } else {
+        u.lang = 'zh-HK';
+      }
+      u.rate = getTTSRate(speed);
+
+      App.activeUtterance = u;
+      let started = false;
+      if (source === 'intro') {
+        App.introSpeaking = false;
+        App.introSpeechStartedAt = performance.now();
+      } else {
+        App.vidSpeaking = false;
+      }
+      updateWaveUI();
+
+      const finish = () => {
+        if (App.activeUtterance !== u) return;
+        App.activeUtterance = null;
+        if (App.speechTimeoutTimer) { clearTimeout(App.speechTimeoutTimer); App.speechTimeoutTimer = null; }
+        if (App.speechWatchdogTimer) { clearTimeout(App.speechWatchdogTimer); App.speechWatchdogTimer = null; }
+        if (source === 'intro') App.introSpeaking = false;
+        else App.vidSpeaking = false;
+        updateWaveUI();
+      };
+
+      u.onstart = () => {
+        if (App.activeUtterance !== u) return;
+        started = true;
+        if (App.speechWatchdogTimer) { clearTimeout(App.speechWatchdogTimer); App.speechWatchdogTimer = null; }
+        if (source === 'intro') {
+          App.introVoiceBlocked = false;
+          App.introSpeaking = true;
+          App.introSpeechStartedAt = performance.now();
+          updateVoiceUIElements();
+        } else {
+          App.vidSpeaking = true;
+        }
+        updateWaveUI();
+      };
+      u.onend = finish;
+      u.onerror = ev => {
+        if (ev && (ev.error === 'not-allowed' || ev.error === 'audio-busy') && source === 'intro') {
+          App.introVoiceBlocked = true;
+          updateVoiceUIElements();
+        }
+        finish();
+      };
+
+      const startSpeak = () => {
+        if (App.activeUtterance !== u) return;
+        try {
+          if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+          window.speechSynthesis.speak(u);
+        } catch (e) {
+          finish();
+          return;
+        }
+        App.speechWatchdogTimer = setTimeout(() => {
+          if (App.activeUtterance === u && !started) {
+            if (source === 'intro') {
+              App.introVoiceBlocked = true;
+              updateVoiceUIElements();
+            }
+            finish();
+          }
+        }, 2000);
+        App.speechTimeoutTimer = setTimeout(finish, 11500);
+      };
+
+      if (wasBusy) App.speechStartTimer = setTimeout(() => { App.speechStartTimer = null; startSpeak(); }, 45);
+      else startSpeak();
+    }
+
+    function updateWaveUI() {
+      const wi = document.getElementById('introWave');
+      if (wi) wi.style.opacity = App.introSpeaking ? '1' : '0.2';
+      const wv = document.getElementById('vidWave');
+      if (wv) wv.style.opacity = App.vidSpeaking ? '1' : '0.2';
+    }
+
+    /* ========================================================================
+       4. Course Content Data (6-Step Micro-Lesson)
+       ======================================================================== */
+    const STEPS = [
+      { id: 1, icon: '🎬', zh: '動畫導入', en: 'Intro' },
+      { id: 2, icon: '🧩', zh: '逐步拆解', en: 'Derive' },
+      { id: 3, icon: '🧪', zh: '動手實驗', en: 'Lab' },
+      { id: 4, icon: '🎥', zh: '影片說明', en: 'Video' },
+      { id: 5, icon: '💣', zh: '易錯排雷', en: 'Traps' },
+      { id: 6, icon: '🎯', zh: '互動微測', en: 'Quiz' }
+    ];
+
+    const INTRO_ACTS = [
+      {
+        titleZh: '第 1 幕：三角形唔止一個「中心」？',
+        titleEn: 'Act 1: More Than One "Centre"?',
+        tagZh: '懸念引入',
+        tagEn: 'Hook',
+        beats: [
+          {
+            labelZh: '動作 1/4 · 圓形出現',
+            labelEn: 'Beat 1/4 · Circle Appears',
+            zh: '圓形嘅正中央只有一點，一眼就睇得出喺邊。',
+            en: 'A circle has only one obvious centre right in the middle.'
+          },
+          {
+            labelZh: '動作 2/4 · 變成三角形',
+            labelEn: 'Beat 2/4 · Morph to Triangle',
+            zh: '但如果變成三角形呢？到底邊個位置先算係佢嘅中心？',
+            en: 'When it turns into a triangle, which point counts as its centre?'
+          },
+          {
+            labelZh: '動作 3/4 · 浮現四顆心',
+            labelEn: 'Beat 3/4 · Four Centres Appear',
+            zh: '原來三角形有四粒唔同功能嘅「心」：外心、內心、形心同垂心！',
+            en: 'A triangle actually has four distinct centres: O, I, G and H!'
+          },
+          {
+            labelZh: '動作 4/4 · 展開對應線條',
+            labelEn: 'Beat 4/4 · Matching Lines',
+            zh: '每粒心都由一組特殊線相交而成，睇落去逐一拆解啦。',
+            en: 'Each centre is formed where a family of special lines meets.'
+          }
+        ]
+      },
+      {
+        titleZh: '第 2 幕：離島直升機坪（外心 O）',
+        titleEn: 'Act 2: Helipad for 3 Islands (Circumcentre O)',
+        tagZh: '外心 O',
+        tagEn: 'Circumcentre',
+        beats: [
+          {
+            labelZh: '動作 1/4 · 三個島嶼',
+            labelEn: 'Beat 1/4 · Three Islands',
+            zh: '想像 A、B、C 係香港三個離島，政府想起一個直升機坪救人。',
+            en: 'Imagine A, B and C are three islands needing one shared helipad.'
+          },
+          {
+            labelZh: '動作 2/4 · 垂直平分線',
+            labelEn: 'Beat 2/4 · Perpendicular Bisector',
+            zh: '先搵到 A 同 B 之間等距離嘅中線，就係 AB 嘅垂直平分線。',
+            en: 'Points equidistant from A and B lie on the perpendicular bisector of AB.'
+          },
+          {
+            labelZh: '動作 3/4 · 交點鎖定 O',
+            labelEn: 'Beat 3/4 · Meet at O',
+            zh: '再畫 AC 嘅垂直平分線，兩條線嘅交點 O 到三個島完全等距！',
+            en: 'Drawing the second bisector locates O, equidistant from A, B and C.'
+          },
+          {
+            labelZh: '動作 4/4 · 外接圓成型',
+            labelEn: 'Beat 4/4 · Circumcircle',
+            zh: '以 O 為圓心可以畫出穿過三頂點嘅外接圓，所以佢叫外心。',
+            en: 'O is the centre of the circumcircle passing through all three vertices.'
+          }
+        ]
+      },
+      {
+        titleZh: '第 3 幕：最大圓形公園（內心 I）',
+        titleEn: 'Act 3: Largest Circular Park (Incentre I)',
+        tagZh: '內心 I',
+        tagEn: 'Incentre',
+        beats: [
+          {
+            labelZh: '動作 1/4 · 圍成地皮',
+            labelEn: 'Beat 1/4 · Triangle Plot',
+            zh: '今次有塊三角形地皮，想喺入面興建一個最大嘅圓形公園。',
+            en: 'Now we want to fit the largest circular park inside a triangular plot.'
+          },
+          {
+            labelZh: '動作 2/4 · 角平分線',
+            labelEn: 'Beat 2/4 · Angle Bisectors',
+            zh: '角平分線上嘅每一点，到夾住個角嘅兩條邊都係等距離嘅。',
+            en: 'Every point on an angle bisector is equidistant from the two sides.'
+          },
+          {
+            labelZh: '動作 3/4 · 交點鎖定 I',
+            labelEn: 'Beat 3/4 · Meet at I',
+            zh: '三條角平分線會準確相交於一點 I，叫做內心。',
+            en: 'All three angle bisectors meet neatly at one point: the incentre I.'
+          },
+          {
+            labelZh: '動作 4/4 · 內切圓成型',
+            labelEn: 'Beat 4/4 · Incircle',
+            zh: '以 I 為圓心畫出緊貼三邊嘅最大圓形，佢永遠穩坐三角形入面！',
+            en: 'This forms the incircle, and I is always strictly inside the triangle!'
+          }
+        ]
+      },
+      {
+        titleZh: '第 4 幕：平衡點形心 G 與垂心 H',
+        titleEn: 'Act 4: Balance Point G & Orthocentre H',
+        tagZh: '形心與垂心',
+        tagEn: 'G & H',
+        beats: [
+          {
+            labelZh: '動作 1/4 · 畫出中線',
+            labelEn: 'Beat 1/4 · Draw Medians',
+            zh: '將每個頂點連去對邊嘅中點，呢三條線叫做中線。',
+            en: 'Connect each vertex to the midpoint of the opposite side: medians.'
+          },
+          {
+            labelZh: '動作 2/4 · 形心 G (2:1)',
+            labelEn: 'Beat 2/4 · Centroid G',
+            zh: '中線交點係形心 G，用鉛筆尖篤住佢就剛好平衡，比例係二比一！',
+            en: 'Medians meet at centroid G, the balance point with a 2:1 ratio!'
+          },
+          {
+            labelZh: '動作 3/4 · 畫出高線',
+            labelEn: 'Beat 3/4 · Draw Altitudes',
+            zh: '另外從頂點垂直畫落對邊嘅高線，三條高線會相交於垂心 H。',
+            en: 'Perpendicular altitudes from each vertex meet at the orthocentre H.'
+          },
+          {
+            labelZh: '動作 4/4 · 歐拉線預告',
+            labelEn: 'Beat 4/4 · Euler Line Preview',
+            zh: '神奇彩蛋：O、G、H 永遠企喺同一條直線歐拉線上，下一步逐一拆解！',
+            en: 'Bonus secret: O, G and H always lie on one line — the Euler line!'
+          }
+        ]
+      }
+    ];
+
+    const DERIV_DATA = {
+      O: {
+        nameZh: '外心 (O) · 垂直平分線',
+        nameEn: 'Circumcentre (O) · Perpendicular Bisectors',
+        color: '#2563eb',
+        badge: 'bg-blue-50 text-blue-700 border-blue-200',
+        reasonZh: '垂直平分線性質 (⊥ bisector prop.)',
+        reasonEn: '⊥ bisector property',
+        steps: [
+          {
+            tZh: '步驟 1：作邊 AB 的垂直平分線',
+            tEn: 'Step 1: Construct ⊥ bisector of AB',
+            dZh: '通過 AB 的中點 M 畫一條垂直線 $\\ell_1$。該線上任意一點到 A、B 兩點距離必然相等。',
+            dEn: 'Draw line l1 perpendicular to AB through midpoint M. Every point on l1 has PA = PB.'
+          },
+          {
+            tZh: '步驟 2：作邊 AC 的垂直平分線',
+            tEn: 'Step 2: Construct ⊥ bisector of AC',
+            dZh: '同樣通過 AC 的中點 N 畫垂直線 $\\ell_2$，線上任意一點到 A、C 距離相等。',
+            dEn: 'Similarly draw l2 through midpoint N of AC. Every point on l2 has PA = PC.'
+          },
+          {
+            tZh: '步驟 3：兩線交點 O → 等距傳遞',
+            tEn: 'Step 3: Intersection O → Equidistance',
+            dZh: '設兩線相交於 O。因為 O 同時喺兩條線上，所以 OA = OB 且 OA = OC，得出 OA = OB = OC（第三條必通過 O）。',
+            dEn: 'At intersection O, OA = OB and OA = OC, so OA = OB = OC (the 3rd bisector also meets at O).'
+          },
+          {
+            tZh: '步驟 4：外接圓與位置規律',
+            tEn: 'Step 4: Circumcircle & Position',
+            dZh: '以 O 為圓心、OA 為半徑畫圓，剛好穿過 A、B、C 三個頂點！銳角在內，直角在斜邊中點，鈍角在外。',
+            dEn: 'Draw circle centred at O with radius OA passing through A, B and C. Inside (acute), hypotenuse midpoint (right), outside (obtuse).'
+          }
+        ]
+      },
+      I: {
+        nameZh: '內心 (I) · 角平分線',
+        nameEn: 'Incentre (I) · Angle Bisectors',
+        color: '#e11d48',
+        badge: 'bg-rose-50 text-rose-700 border-rose-200',
+        reasonZh: '角平分線性質 (∠ bisector prop.)',
+        reasonEn: '∠ bisector property',
+        steps: [
+          {
+            tZh: '步驟 1：作 ∠B 的角平分線',
+            tEn: 'Step 1: Bisect ∠B',
+            dZh: '將 ∠B 平均分成兩個相等的角。該射線上任意一點，到邊 AB 和邊 BC 的垂直距離相等。',
+            dEn: 'Split ∠B into two equal angles. Any point on it is equidistant from sides AB and BC.'
+          },
+          {
+            tZh: '步驟 2：作 ∠C 的角平分線',
+            tEn: 'Step 2: Bisect ∠C',
+            dZh: '將 ∠C 平均分成兩個相等的角。該射線上任意一點，到邊 BC 和邊 AC 的垂直距離相等。',
+            dEn: 'Split ∠C equally. Any point on it is equidistant from sides BC and AC.'
+          },
+          {
+            tZh: '步驟 3：交點 I → 到三邊等距',
+            tEn: 'Step 3: Intersection I → Equal Perp. Distance',
+            dZh: '設交點為 I，分別向三邊作垂線 ID、IE、IF，可得 ID = IE = IF（所以 ∠A 的角平分線亦必過 I）。',
+            dEn: 'Drop perpendiculars ID, IE, IF to the sides. Since ID = IE = IF, ∠A’s bisector passes through I too.'
+          },
+          {
+            tZh: '步驟 4：最大內切圓永遠在內',
+            tEn: 'Step 4: Incircle Always Inside',
+            dZh: '以 I 為圓心、ID 為半徑畫圓，剛好相切於三邊，形成三角形內最大的圓形。I 永遠位於三角形內部！',
+            dEn: 'The circle centred at I with radius ID is tangent to all three sides. I is always strictly inside.'
+          }
+        ]
+      },
+      G: {
+        nameZh: '形心 (G) · 中線',
+        nameEn: 'Centroid (G) · Medians',
+        color: '#059669',
+        badge: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        reasonZh: '中線交點及重心 2:1 性質',
+        reasonEn: 'Median / Centroid 2:1 ratio',
+        steps: [
+          {
+            tZh: '步驟 1：找出邊 BC 中點 D 並連接 AD',
+            tEn: 'Step 1: Join A to midpoint D of BC',
+            dZh: '中線 AD 將 △ABC 分成底和高完全相同的兩個小三角形，所以面積相等（1:1 面積平分）。',
+            dEn: 'Median AD divides △ABC into two triangles of equal base and equal height, hence equal area.'
+          },
+          {
+            tZh: '步驟 2：再連接中線 BE 與 CF',
+            tEn: 'Step 2: Draw medians BE and CF',
+            dZh: '同樣地找出 AC 中點 E 與 AB 中點 F，連接頂點形成三條中線。',
+            dEn: 'Find midpoints E on AC and F on AB, and connect them to vertices B and C.'
+          },
+          {
+            tZh: '步驟 3：三條中線共點於形心 G',
+            tEn: 'Step 3: All 3 meet at Centroid G',
+            dZh: '三條中線必定相交於一點 G，同時將整個三角形切成 6 個面積完全相等的小三角形！',
+            dEn: 'All three medians concur at G, splitting the triangle into 6 smaller triangles of equal area.'
+          },
+          {
+            tZh: '步驟 4：必背 2:1 分割比例',
+            tEn: 'Step 4: Key 2:1 Segment Ratio',
+            dZh: 'AG : GD = BG : GE = CG : GF = 2 : 1。記住口訣：「近頂點嗰段長啲，佔 2 份！」',
+            dEn: 'AG : GD = BG : GE = CG : GF = 2 : 1. The longer segment (2 parts) is always next to the vertex!'
+          }
+        ]
+      },
+      H: {
+        nameZh: '垂心 (H) · 高線',
+        nameEn: 'Orthocentre (H) · Altitudes',
+        color: '#7c3aed',
+        badge: 'bg-violet-50 text-violet-700 border-violet-200',
+        reasonZh: '高線定義（過頂點垂直對邊）',
+        reasonEn: 'Altitude (⊥ from vertex)',
+        steps: [
+          {
+            tZh: '步驟 1：從 A 向 BC 作垂直高線',
+            tEn: 'Step 1: Altitude from A to BC',
+            dZh: '由頂點 A 出發，垂直落到對邊 BC（或其延長線）形成 90°。記住：唔需要過中點！',
+            dEn: 'Drop a perpendicular from vertex A to line BC (or its extension). It does NOT need to bisect BC.'
+          },
+          {
+            tZh: '步驟 2：從 B 向 AC 作垂直高線',
+            tEn: 'Step 2: Altitude from B to AC',
+            dZh: '同樣從頂點 B 向對邊 AC 作出垂直線，標上清晰直角符號。',
+            dEn: 'Similarly drop a perpendicular from B to line AC, marking the right angle.'
+          },
+          {
+            tZh: '步驟 3：三條高線相交於垂心 H',
+            tEn: 'Step 3: Intersection at Orthocentre H',
+            dZh: '再作出第三條高線，三條高線或其延長線必定共點於 H，稱為垂心。',
+            dEn: 'All three altitudes (or their extensions) meet at one point H, the orthocentre.'
+          },
+          {
+            tZh: '步驟 4：位置變化（與外心同步！）',
+            tEn: 'Step 4: Position Changes with Angles',
+            dZh: '銳角：在內；直角：坐正直角頂點上；鈍角：高線要向延長線畫，垂心 H 跑到三角形外面！',
+            dEn: 'Acute: inside; Right: at the right-angle vertex; Obtuse: outside the triangle.'
+          }
+        ]
+      }
+    };
+
+    const VID_SCENES = [
+      { start: 0,  end: 6,  mode: 'intro',       ch: '開場',       zh: '歡迎嚟到數感實驗室！今日我哋一次過搞掂三角形四心，記住用「線嘅功能」去理解，千祈唔好死背。', en: 'Welcome! Today we master all 4 centres by understanding what each line does.' },
+      { start: 6,  end: 12, mode: 'circum',      ch: '外心定義',   zh: '第一粒係外心 O，英文叫 Circumcentre。佢係由三條垂直平分線相交出嚟。', en: 'First is Circumcentre O, where all 3 perpendicular bisectors meet.' },
+      { start: 12, end: 18, mode: 'circum2',     ch: '外心性質',   zh: '因為垂直平分線上每點到兩端等距，所以 OA 等於 OB 等於 OC，可以畫出外接圓。', en: 'Because OA = OB = OC, O is the centre of the circumcircle.' },
+      { start: 18, end: 24, mode: 'circum3',     ch: '外心位置',   zh: '記住考試大熱：銳角喺入面，直角啱啱喺斜邊中點，鈍角就會飛出三角形外面！', en: 'Exam hotspot: inside (acute), hypotenuse midpoint (right), outside (obtuse)!' },
+      { start: 24, end: 30, mode: 'incentre',    ch: '內心定義',   zh: '第二粒係內心 I，英文叫 Incentre。佢由三條角平分線相交而成。', en: 'Second is Incentre I, formed by the 3 angle bisectors.' },
+      { start: 30, end: 36, mode: 'incentre2',   ch: '內心性質',   zh: '佢到三條邊嘅垂直距離相等，所以佢係三角形入面最大內切圓嘅圓心。', en: 'It is equidistant from all 3 sides, forming the largest incircle.' },
+      { start: 36, end: 42, mode: 'incentre3',   ch: '內心位置',   zh: '無論三角形點變形，內心 I 都係百分百穩坐三角形入面。', en: 'No matter the triangle shape, incentre I is always strictly inside.' },
+      { start: 42, end: 48, mode: 'centroid',    ch: '形心定義',   zh: '第三粒係形心 G，即係重心 Centroid。佢係三條中線，頂點連去對邊中點嘅交點。', en: 'Third is Centroid G, where the 3 medians meet.' },
+      { start: 48, end: 54, mode: 'centroid2',   ch: '形心比例',   zh: '形心係紙皮三角形嘅物理平衡點，而且會將每條中線分成二比一，近頂點嗰段長啲。', en: 'G is the balance point and cuts every median in a 2:1 ratio from the vertex.' },
+      { start: 54, end: 60, mode: 'orthocentre', ch: '垂心定義',   zh: '第四粒係垂心 H，英文叫 Orthocentre。佢係三條高線，即係頂點垂直落對邊嘅交點。', en: 'Fourth is Orthocentre H, where the 3 altitudes meet.' },
+      { start: 60, end: 66, mode: 'ortho2',      ch: '垂心位置',   zh: '同外心一樣，直角三角形嘅垂心會坐正喺直角頂點，鈍角就會喺三角形外面。', en: 'Right triangle: on the right-angle vertex; obtuse triangle: outside.' },
+      { start: 66, end: 72, mode: 'summary',     ch: '歐拉線彩蛋', zh: '最後彩蛋：外心 O、形心 G 同垂心 H 永遠共線，叫做歐拉線！準備好就去易錯排雷！', en: 'Bonus: O, G and H always lie on the Euler line! Ready for Trap Buster!' }
+    ];
+
+    /* ========================================================================
+       5. Global Header, Nav & Language Switching
+       ======================================================================== */
+    function setLang(l) {
+      App.lang = l;
+      renderAll();
+    }
+    function goStep(s) {
+      stopAllLoops();
+      App.step = s;
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function countQuizScore() {
+      return Object.values(App.quizAnswers).filter(x => x && x.correct).length;
+    }
+    function renderAll() {
+      // Header text
+      document.getElementById('hdrBrand').textContent = Tplain('數感實驗室', 'NumSense Lab');
+      document.getElementById('hdrTitle').textContent = Tplain('三角形的特殊線與四心', 'Special Lines & 4 Centres');
+      document.getElementById('footerLeft').textContent = Tplain('數感實驗室 · 香港中三數學（度量、圖形與空間）深度互動課', 'NumSense Lab · HK S3 Mathematics (Measures, Shape & Space)');
+      document.getElementById('footerRight').textContent = Tplain('支援滑鼠及 iPad 觸控拖曳 · 建議以 Chrome / Edge 體驗粵語旁白', 'Mouse & iPad touch ready · Best Cantonese audio in Chrome / Edge');
+
+      // Language buttons
+      document.querySelectorAll('#langSwitch button').forEach(btn => {
+        const active = btn.dataset.lang === App.lang;
+        btn.className = active
+          ? 'px-2.5 py-1 rounded-lg bg-white text-blue-700 shadow-sm transition'
+          : 'px-2.5 py-1 rounded-lg text-slate-600 hover:text-slate-900 transition';
+      });
+
+      // Score badge
+      const qs = countQuizScore();
+      const td = Object.values(App.trapDefused).filter(Boolean).length;
+      document.getElementById('progressBadge').textContent =
+        `${Tplain('排雷','Traps')} ${td}/4 · ${Tplain('微測','Quiz')} ${qs}/5`;
+
+      // 6-step nav
+      const navEl = document.getElementById('stepNav');
+      navEl.innerHTML = STEPS.map(st => {
+        const active = App.step === st.id;
+        return `
+          <button onclick="goStep(${st.id})" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition border ${
+            active
+              ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
+              : 'bg-white text-slate-600 border-slate-200 hover:bg-blue-50 hover:text-blue-700'
+          }">
+            <span>${st.icon}</span>
+            <span>${st.id}. ${Tplain(st.zh, st.en)}</span>
+          </button>`;
+      }).join('');
+
+      // Active stage
+      const stage = document.getElementById('mainStage');
+      stage.classList.remove('fade-in');
+      void stage.offsetWidth;
+      stage.classList.add('fade-in');
+
+      if (App.step === 1) renderStep1(stage);
+      else if (App.step === 2) renderStep2(stage);
+      else if (App.step === 3) renderStep3(stage);
+      else if (App.step === 4) renderStep4(stage);
+      else if (App.step === 5) renderStep5(stage);
+      else renderStep6(stage);
+    }
+
+    /* ========================================================================
+       6. STEP 1 — Animated Story Intro (0.5x Default + Beat Subtitles + Cantonese)
+       ======================================================================== */
+    function renderStep1(stage) {
+      if (App.introRaf) { cancelAnimationFrame(App.introRaf); App.introRaf = null; }
+      App.introScrubbing = false;
+      const act = INTRO_ACTS[App.introAct];
+
+      stage.innerHTML = `
+        <div class="space-y-4">
+          <!-- Top intro banner -->
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-extrabold text-blue-600 tracking-wide uppercase">${T('第一步 · 動畫導入', 'Step 1 · Animated Intro')}</div>
+              <h2 class="text-xl sm:text-2xl font-black text-slate-900 mt-0.5">${T(act.titleZh, act.titleEn)}</h2>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="introPlayBtn" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-sm transition"></button>
+              <button id="introReplayBtn" class="px-3 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-bold transition">↺ ${T('重播本幕','Replay')}</button>
+              <button id="introSubBtn" class="px-3 py-2 rounded-xl border text-xs sm:text-sm font-bold transition ${App.introSubs ? 'bg-blue-50 border-blue-400 text-blue-700' : 'bg-white border-slate-200 text-slate-500'}">CC ${T('字幕','Subs')}</button>
+              <div class="flex bg-white p-1 rounded-xl border border-slate-200 text-xs font-bold">
+                ${[0.5, 0.75, 1.0, 1.5].map(sp => `
+                  <button onclick="setIntroSpeed(${sp})" class="px-2 py-1 rounded-lg transition ${App.introSpeed === sp ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-100'}">${sp}x</button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Act Tabs -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            ${INTRO_ACTS.map((a, i) => `
+              <button onclick="jumpIntroAct(${i})" class="px-3 py-2 rounded-xl border text-left transition ${
+                i === App.introAct
+                  ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
+                  : 'bg-white text-slate-700 border-slate-200 hover:border-blue-300'
+              }">
+                <div class="text-[11px] font-bold opacity-80">${i + 1}/4 · ${Tplain(a.tagZh, a.tagEn)}</div>
+                <div class="text-xs font-extrabold truncate mt-0.5">${Tplain(a.titleZh.replace(/^第 \d 幕：/, ''), a.titleEn.replace(/^Act \d: /, ''))}</div>
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Main Animation Card -->
+          <div class="glass-card rounded-2xl overflow-hidden border border-slate-200">
+            <div class="bg-gradient-to-b from-slate-50 to-white p-2 sm:p-4">
+              <svg id="introSvg" viewBox="0 0 720 340" class="w-full h-auto block rounded-xl bg-white border border-slate-100"></svg>
+            </div>
+
+            <!-- Synchronized Step-by-Step Action Subtitle Bar -->
+            <div id="introSubBar" class="bg-slate-900 text-white px-4 py-3.5 border-t border-slate-800 ${App.introSubs ? '' : 'hidden'}">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                <span id="introBeatPill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-600 text-white text-[11px] font-extrabold tracking-wide"></span>
+                <div class="flex items-center gap-1.5" id="introBeatDots"></div>
+              </div>
+              <div id="introSubText" class="text-sm sm:text-base font-medium leading-relaxed text-slate-100 min-h-[1.75rem]"></div>
+            </div>
+
+            <!-- Dedicated Cantonese Voiceover Bar -->
+            <div class="bg-slate-800/95 text-white px-4 py-2.5 border-t border-slate-700 flex flex-wrap items-center justify-between gap-2.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="introVoiceBtn" class="px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition ${App.introVoice ? 'bg-emerald-600 hover:bg-emerald-500 text-white' : 'bg-slate-700 hover:bg-slate-600 text-slate-300'}">
+                  <span>🔊 ${Tplain('粵語旁白','Cantonese Voice')}: ${App.introVoice ? 'ON' : 'OFF'}</span>
+                </button>
+                <div id="introWave" class="flex items-end gap-0.5 h-4 transition-opacity" style="opacity:0.2">
+                  <span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span>
+                </div>
+                <button id="introReadBtn" onclick="testIntroSentence()" class="px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold text-emerald-300">🎙️ ${Tplain('讀出本句 / 試聽','Read / Test')}</button>
+                <span id="introBlockHint" class="hidden text-[11px] font-bold text-amber-300 bg-amber-500/15 border border-amber-400/30 px-2 py-0.5 rounded-full"></span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <select id="introVoiceSelect" class="bg-slate-900 text-slate-200 border border-slate-700 rounded-lg px-2 py-1 text-xs max-w-[210px]"></select>
+                <span id="introVoiceTip" class="text-[11px]"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Scrubber & Prev/Next Controls -->
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex-1 min-w-[200px] flex items-center gap-3">
+              <button onclick="stepIntroAct(-1)" ${App.introAct === 0 ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 disabled:opacity-40">← ${T('上一幕','Prev')}</button>
+              <input id="introScrub" type="range" min="0" max="100" step="0.2" value="${App.introProgress * 100}" class="clean-range flex-1" />
+              <button onclick="stepIntroAct(1)" ${App.introAct === 3 ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 disabled:opacity-40">${T('下一幕','Next')} →</button>
+            </div>
+            <button onclick="goStep(2)" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+              ${T('下一步：逐步拆解原理 →', 'Next: Step-by-Step Derivation →')}
+            </button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('introPlayBtn').onclick = () => {
+        App.introPlaying = !App.introPlaying;
+        if (!App.introPlaying) {
+          cancelAllSpeech();
+          App.introLastSpokenKey = '';
+        } else {
+          App.introVoiceBlocked = false;
+          if (App.introProgress >= 0.999) {
+            App.introProgress = 0;
+            App.introLastSpokenKey = '';
+          }
+          const curBeat = Math.max(0, Math.min(3, Math.floor(App.introProgress * 4)));
+          if (App.introVoice && App.introLastSpokenKey !== `${App.introAct}-${curBeat}`) {
+            App.introLastSpokenKey = `${App.introAct}-${curBeat}`;
+            speakIntroBeat(App.introAct, curBeat);
+          }
+        }
+        updateIntroControls();
+      };
+      document.getElementById('introReplayBtn').onclick = () => {
+        App.introProgress = 0;
+        App.introPlaying = true;
+        App.introVoiceBlocked = false;
+        App.introLastSpokenKey = `${App.introAct}-0`;
+        updateIntroControls();
+        if (App.introVoice) speakIntroBeat(App.introAct, 0);
+      };
+      document.getElementById('introSubBtn').onclick = () => {
+        App.introSubs = !App.introSubs;
+        const bar = document.getElementById('introSubBar');
+        const btn = document.getElementById('introSubBtn');
+        if (bar) bar.classList.toggle('hidden', !App.introSubs);
+        if (btn) btn.className = `px-3 py-2 rounded-xl border text-xs sm:text-sm font-bold transition ${App.introSubs ? 'bg-blue-50 border-blue-400 text-blue-700' : 'bg-white border-slate-200 text-slate-500'}`;
+      };
+      document.getElementById('introVoiceBtn').onclick = () => {
+        App.introVoice = !App.introVoice;
+        App.introVoiceBlocked = false;
+        if (!App.introVoice) {
+          cancelAllSpeech();
+          App.introLastSpokenKey = '';
+        } else {
+          const curBeat = Math.max(0, Math.min(3, Math.floor(App.introProgress * 4)));
+          App.introLastSpokenKey = `${App.introAct}-${curBeat}`;
+          if (App.introPlaying) speakIntroBeat(App.introAct, curBeat);
+        }
+        updateIntroVoiceBtn();
+        updateVoiceUIElements();
+      };
+      const introSel = document.getElementById('introVoiceSelect');
+      if (introSel) introSel.onchange = e => { App.vidSelectedVoice = e.target.value; };
+
+      const scrub = document.getElementById('introScrub');
+      scrub.oninput = e => {
+        App.introScrubbing = true;
+        App.introProgress = Math.max(0, Math.min(1, Number(e.target.value) / 100));
+        cancelAllSpeech();
+        drawIntroFrame();
+      };
+      scrub.onchange = () => {
+        App.introScrubbing = false;
+        App.introLastSpokenKey = '';
+        if (App.introPlaying && App.introVoice) {
+          const curBeat = Math.max(0, Math.min(3, Math.floor(App.introProgress * 4)));
+          App.introLastSpokenKey = `${App.introAct}-${curBeat}`;
+          speakIntroBeat(App.introAct, curBeat);
+        }
+      };
+
+      initCantoneseVoiceEngine();
+      App.introLastTs = performance.now();
+      updateIntroControls();
+      drawIntroFrame();
+
+      function loop(ts) {
+        if (App.step !== 1 || !document.getElementById('introSvg')) return;
+        const dt = Math.max(0, Math.min(0.05, (ts - App.introLastTs) / 1000));
+        App.introLastTs = ts;
+        if (App.introPlaying && !App.introScrubbing) {
+          const curBeat = Math.max(0, Math.min(3, Math.floor(App.introProgress * 4)));
+          const nextProgress = App.introProgress + (dt * App.introSpeed) / 12;
+          const nextBeat = Math.floor(nextProgress * 4);
+          const speechStillRunning = App.introVoice && App.introSpeaking && !App.introVoiceBlocked &&
+            (performance.now() - App.introSpeechStartedAt < 11000);
+          if (nextBeat > curBeat && speechStillRunning && nextProgress < 1) {
+            App.introProgress = Math.min(App.introProgress, (curBeat + 1) * 0.25 - 0.002);
+          } else if (nextProgress >= 1 && speechStillRunning) {
+            App.introProgress = 0.998;
+          } else {
+            App.introProgress = Math.max(0, nextProgress);
+          }
+          if (App.introProgress >= 1) {
+            if (App.introAct < 3) {
+              App.introAct++;
+              App.introProgress = 0;
+              App.introLastSpokenKey = '';
+              renderStep1(document.getElementById('mainStage'));
+              return;
+            } else {
+              App.introProgress = 1;
+              App.introPlaying = false;
+              updateIntroControls();
+            }
+          }
+          const sc = document.getElementById('introScrub');
+          if (sc) sc.value = App.introProgress * 100;
+        }
+        drawIntroFrame();
+        App.introRaf = requestAnimationFrame(loop);
+      }
+      App.introRaf = requestAnimationFrame(loop);
+    }
+
+    function updateIntroControls() {
+      const btn = document.getElementById('introPlayBtn');
+      if (btn) btn.textContent = App.introPlaying ? `⏸ ${Tplain('暫停','Pause')}` : `▶ ${Tplain('播放','Play')}`;
+      updateIntroVoiceBtn();
+    }
+    function updateIntroVoiceBtn() {
+      const vb = document.getElementById('introVoiceBtn');
+      if (!vb) return;
+      vb.className = `px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition ${App.introVoice ? 'bg-emerald-600 hover:bg-emerald-500 text-white' : 'bg-slate-700 hover:bg-slate-600 text-slate-300'}`;
+      vb.innerHTML = `<span>🔊 ${Tplain('粵語旁白','Cantonese Voice')}: ${App.introVoice ? 'ON' : 'OFF'}</span>`;
+    }
+    function setIntroSpeed(sp) {
+      App.introSpeed = sp;
+      const curBeat = Math.max(0, Math.min(3, Math.floor(App.introProgress * 4)));
+      App.introLastSpokenKey = App.introPlaying ? `${App.introAct}-${curBeat}` : '';
+      renderStep1(document.getElementById('mainStage'));
+      if (App.introPlaying && App.introVoice) speakIntroBeat(App.introAct, curBeat);
+    }
+    function jumpIntroAct(i) {
+      App.introAct = i;
+      App.introProgress = 0;
+      App.introPlaying = true;
+      App.introVoiceBlocked = false;
+      App.introScrubbing = false;
+      App.introLastSpokenKey = `${i}-0`;
+      renderStep1(document.getElementById('mainStage'));
+      if (App.introVoice) speakIntroBeat(i, 0);
+    }
+    function stepIntroAct(delta) {
+      jumpIntroAct(clamp(App.introAct + delta, 0, 3));
+    }
+    function jumpIntroBeat(bIdx) {
+      App.introProgress = bIdx * 0.25 + 0.005;
+      App.introPlaying = true;
+      App.introVoiceBlocked = false;
+      App.introScrubbing = false;
+      App.introLastSpokenKey = `${App.introAct}-${bIdx}`;
+      updateIntroControls();
+      drawIntroFrame();
+      if (App.introVoice) speakIntroBeat(App.introAct, bIdx);
+    }
+    function speakIntroBeat(actIdx, beatIdx) {
+      const act = INTRO_ACTS[actIdx];
+      const beat = act && act.beats[beatIdx];
+      if (!beat) return;
+      speakCantoneseText(beat.zh, App.introSpeed, 'intro');
+    }
+    function testIntroSentence() {
+      detectCantoneseVoices();
+      App.introVoiceBlocked = false;
+      const b = clamp(Math.floor(App.introProgress * 4), 0, 3);
+      const prev = App.introVoice;
+      App.introVoice = true;
+      speakIntroBeat(App.introAct, b);
+      App.introVoice = prev;
+      updateVoiceUIElements();
+    }
+
+    function drawIntroFrame() {
+      const svg = document.getElementById('introSvg');
+      if (!svg) return;
+      const actIdx = clamp(App.introAct, 0, INTRO_ACTS.length - 1);
+      const act = INTRO_ACTS[actIdx];
+      const p = clamp(App.introProgress, 0, 1);
+      const beatIdx = clamp(Math.floor(p * 4), 0, 3);
+      const beat = act.beats[beatIdx];
+      const bp = clamp((p - beatIdx * 0.25) / 0.25, 0, 1);
+
+      const pill = document.getElementById('introBeatPill');
+      const subEl = document.getElementById('introSubText');
+      const dots = document.getElementById('introBeatDots');
+      if (pill) pill.textContent = `${Tplain(beat.labelZh, beat.labelEn)} · ${App.introSpeed}x`;
+      if (subEl) subEl.innerHTML = App.lang === 'en' ? beat.en : App.lang === 'bi' ? `${beat.zh} <span class="text-slate-400 text-xs block mt-0.5">${beat.en}</span>` : beat.zh;
+      if (dots) {
+        dots.innerHTML = [0,1,2,3].map(i => `
+          <button onclick="jumpIntroBeat(${i})" title="Beat ${i+1}" class="h-2 rounded-full transition-all ${
+            i === beatIdx ? 'w-6 bg-blue-400' : i < beatIdx ? 'w-2.5 bg-emerald-400' : 'w-2.5 bg-slate-600 hover:bg-slate-400'
+          }"></button>`).join('');
+      }
+
+      const speechKey = `${actIdx}-${beatIdx}`;
+      if (App.introPlaying && App.introVoice && !App.introScrubbing && App.introLastSpokenKey !== speechKey) {
+        App.introLastSpokenKey = speechKey;
+        speakIntroBeat(actIdx, beatIdx);
+      }
+
+      // Base reference triangle for intro acts
+      const A = { x: 360, y: 55 }, B = { x: 180, y: 285 }, C = { x: 540, y: 285 };
+      const g = computeCentres(A, B, C);
+      let h = '';
+
+      // Subtle background grid
+      for (let x = 40; x < 720; x += 40) h += `<line x1="${x}" y1="0" x2="${x}" y2="340" stroke="#f1f5f9" stroke-width="1"/>`;
+      for (let y = 40; y < 340; y += 40) h += `<line x1="0" y1="${y}" x2="720" y2="${y}" stroke="#f1f5f9" stroke-width="1"/>`;
+
+      if (actIdx === 0) {
+        // Act 0: Circle -> Triangle -> 4 Centres
+        if (beatIdx === 0) {
+          const r = 105 * easeOutCubic(Math.min(1, bp * 1.4));
+          h += `<circle cx="360" cy="180" r="${r}" fill="rgba(59,130,246,0.08)" stroke="#2563eb" stroke-width="3"/>`;
+          h += `<circle cx="360" cy="180" r="7" fill="#2563eb"/>`;
+          h += `<text x="360" y="160" text-anchor="middle" fill="#1e3a8a" font-size="14" font-weight="800">${Tplain('唯一圓心','1 Centre')}</text>`;
+        } else {
+          const tMorph = beatIdx === 1 ? easeOutCubic(bp) : 1;
+          const circOp = Math.max(0, 1 - tMorph);
+          if (circOp > 0.02) {
+            h += `<circle cx="360" cy="180" r="105" fill="none" stroke="#93c5fd" stroke-width="2" stroke-dasharray="6 5" opacity="${circOp}"/>`;
+          }
+          const triA = { x: 340, y: 55 }, triB = { x: 170, y: 280 }, triC = { x: 545, y: 270 };
+          const c2 = computeCentres(triA, triB, triC);
+          h += `<polygon points="${triA.x},${triA.y} ${triB.x},${triB.y} ${triC.x},${triC.y}" fill="rgba(241,245,249,0.75)" stroke="#0f172a" stroke-width="3" opacity="${tMorph}"/>`;
+          if (beatIdx === 1) {
+            h += `<text x="360" y="195" text-anchor="middle" fill="#334155" font-size="36" font-weight="900" opacity="${bp}">?</text>`;
+          }
+          if (beatIdx >= 2) {
+            const pts = [
+              { p: c2.O, col: '#2563eb', lbl: 'O 外心' },
+              { p: c2.I, col: '#e11d48', lbl: 'I 內心' },
+              { p: c2.G, col: '#059669', lbl: 'G 形心' },
+              { p: c2.H, col: '#7c3aed', lbl: 'H 垂心' }
+            ];
+            if (beatIdx === 3) {
+              const op = easeOutCubic(bp);
+              const mAB = mid(triA, triB), mAC = mid(triA, triC), mBC = mid(triB, triC);
+              h += `<circle cx="${c2.O.x}" cy="${c2.O.y}" r="${c2.R}" fill="none" stroke="#2563eb" stroke-width="1.6" stroke-dasharray="5 5" opacity="${op*0.65}"/>`;
+              h += `<circle cx="${c2.I.x}" cy="${c2.I.y}" r="${c2.r}" fill="none" stroke="#e11d48" stroke-width="1.6" opacity="${op*0.65}"/>`;
+              h += `<line x1="${triA.x}" y1="${triA.y}" x2="${mBC.x}" y2="${mBC.y}" stroke="#059669" stroke-width="1.8" opacity="${op*0.8}"/>`;
+              h += `<line x1="${triA.x}" y1="${triA.y}" x2="${footOfPerp(triA, triB, triC).x}" y2="${footOfPerp(triA, triB, triC).y}" stroke="#7c3aed" stroke-width="1.8" opacity="${op*0.8}"/>`;
+              h += `<line x1="${triB.x}" y1="${triB.y}" x2="${mAC.x}" y2="${mAC.y}" stroke="#059669" stroke-width="1.8" opacity="${op*0.6}"/>`;
+              h += `<line x1="${mAB.x}" y1="${mAB.y}" x2="${c2.O.x}" y2="${c2.O.y}" stroke="#2563eb" stroke-width="1.8" opacity="${op*0.6}"/>`;
+            }
+            pts.forEach((item, idx) => {
+              const appear = beatIdx > 2 ? 1 : easeOutCubic(clamp((bp - idx * 0.15) * 1.8, 0, 1));
+              h += `<g opacity="${appear}">
+                <circle cx="${item.p.x}" cy="${item.p.y}" r="${6 + appear * 2}" fill="${item.col}" stroke="#fff" stroke-width="2"/>
+                <text x="${item.p.x + (idx % 2 === 0 ? 12 : -12)}" y="${item.p.y + (idx < 2 ? -10 : 18)}" text-anchor="${idx % 2 === 0 ? 'start' : 'end'}" fill="${item.col}" font-size="13" font-weight="900">${item.lbl}</text>
+              </g>`;
+            });
+          }
+        }
+      } else if (actIdx === 1) {
+        // Act 1: 3 Islands -> Helipad Circumcentre O
+        const iA = { x: 320, y: 65 }, iB = { x: 185, y: 270 }, iC = { x: 525, y: 265 };
+        const ci = computeCentres(iA, iB, iC);
+        const mAB = mid(iA, iB), mAC = mid(iA, iC);
+        h += `<rect x="0" y="0" width="720" height="340" fill="#e0f2fe" opacity="0.55"/>`;
+        h += `<polygon points="${iA.x},${iA.y} ${iB.x},${iB.y} ${iC.x},${iC.y}" fill="rgba(255,255,255,0.65)" stroke="#0f172a" stroke-width="2.2" stroke-dasharray="6 4"/>`;
+        [
+          { p: iA, name: 'A 島' }, { p: iB, name: 'B 島' }, { p: iC, name: 'C 島' }
+        ].forEach(isl => {
+          h += `<circle cx="${isl.p.x}" cy="${isl.p.y}" r="16" fill="#86efac" stroke="#15803d" stroke-width="2"/>`;
+          h += `<circle cx="${isl.p.x}" cy="${isl.p.y}" r="4.5" fill="#0f172a"/>`;
+          h += `<text x="${isl.p.x}" y="${isl.p.y + (isl.p === iA ? -22 : 31)}" text-anchor="middle" fill="#14532d" font-size="13" font-weight="900">${isl.name}</text>`;
+        });
+        if (beatIdx >= 1) {
+          const e = beatIdx > 1 ? 1 : easeOutCubic(bp);
+          const l1 = extendedLine(mAB, ci.O, 120);
+          h += `<line x1="${mAB.x}" y1="${mAB.y}" x2="${mAB.x + (l1.x2 - mAB.x) * e}" y2="${mAB.y + (l1.y2 - mAB.y) * e}" stroke="#2563eb" stroke-width="2.6"/>`;
+          h += rightAngleMark(mAB, iA, ci.O, 11, '#2563eb');
+          h += `<circle cx="${mAB.x}" cy="${mAB.y}" r="4" fill="#2563eb"/>`;
+        }
+        if (beatIdx >= 2) {
+          const e = beatIdx > 2 ? 1 : easeOutCubic(bp);
+          const l2 = extendedLine(mAC, ci.O, 120);
+          h += `<line x1="${mAC.x}" y1="${mAC.y}" x2="${mAC.x + (l2.x2 - mAC.x) * e}" y2="${mAC.y + (l2.y2 - mAC.y) * e}" stroke="#2563eb" stroke-width="2.6"/>`;
+          h += rightAngleMark(mAC, iA, ci.O, 11, '#2563eb');
+          h += `<line x1="${ci.O.x}" y1="${ci.O.y}" x2="${iA.x}" y2="${iA.y}" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 3" opacity="${e}"/>`;
+          h += `<line x1="${ci.O.x}" y1="${ci.O.y}" x2="${iB.x}" y2="${iB.y}" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 3" opacity="${e}"/>`;
+          h += `<line x1="${ci.O.x}" y1="${ci.O.y}" x2="${iC.x}" y2="${iC.y}" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 3" opacity="${e}"/>`;
+          h += `<circle cx="${ci.O.x}" cy="${ci.O.y}" r="10" fill="#2563eb" stroke="#fff" stroke-width="2.5"/>`;
+          h += `<text x="${ci.O.x}" y="${ci.O.y + 4}" text-anchor="middle" fill="#fff" font-size="11" font-weight="900">H</text>`;
+          h += `<text x="${ci.O.x + 15}" y="${ci.O.y - 10}" fill="#1d4ed8" font-size="13" font-weight="900">外心 O (等距)</text>`;
+        }
+        if (beatIdx >= 3) {
+          const e = easeOutCubic(bp);
+          h += `<circle cx="${ci.O.x}" cy="${ci.O.y}" r="${ci.R * e}" fill="rgba(37,99,235,0.08)" stroke="#2563eb" stroke-width="3"/>`;
+          h += `<text x="580" y="55" fill="#1d4ed8" font-size="14" font-weight="900">OA = OB = OC</text>`;
+        }
+      } else if (actIdx === 2) {
+        // Act 2: Largest circular park (Incentre I)
+        const pA = { x: 325, y: 55 }, pB = { x: 165, y: 285 }, pC = { x: 560, y: 285 };
+        const ci = computeCentres(pA, pB, pC);
+        h += `<polygon points="${pA.x},${pA.y} ${pB.x},${pB.y} ${pC.x},${pC.y}" fill="#fef2f2" stroke="#0f172a" stroke-width="3.5"/>`;
+        h += `<text x="${pA.x}" y="${pA.y - 12}" text-anchor="middle" font-weight="900" font-size="14">A</text>`;
+        h += `<text x="${pB.x - 16}" y="${pB.y + 6}" text-anchor="middle" font-weight="900" font-size="14">B</text>`;
+        h += `<text x="${pC.x + 16}" y="${pC.y + 6}" text-anchor="middle" font-weight="900" font-size="14">C</text>`;
+        if (beatIdx >= 1) {
+          const e = beatIdx > 1 ? 1 : easeOutCubic(bp);
+          h += `<line x1="${pB.x}" y1="${pB.y}" x2="${pB.x + (ci.I.x - pB.x)*e}" y2="${pB.y + (ci.I.y - pB.y)*e}" stroke="#e11d48" stroke-width="2.4" stroke-dasharray="6 4"/>`;
+          h += `<line x1="${pC.x}" y1="${pC.y}" x2="${pC.x + (ci.I.x - pC.x)*e}" y2="${pC.y + (ci.I.y - pC.y)*e}" stroke="#e11d48" stroke-width="2.4" stroke-dasharray="6 4"/>`;
+        }
+        if (beatIdx >= 2) {
+          const e = beatIdx > 2 ? 1 : easeOutCubic(bp);
+          h += `<line x1="${pA.x}" y1="${pA.y}" x2="${pA.x + (ci.I.x - pA.x)*e}" y2="${pA.y + (ci.I.y - pA.y)*e}" stroke="#e11d48" stroke-width="2.4" stroke-dasharray="6 4"/>`;
+          const f1 = footOfPerp(ci.I, pB, pC), f2 = footOfPerp(ci.I, pA, pC), f3 = footOfPerp(ci.I, pA, pB);
+          [f1, f2, f3].forEach(f => {
+            h += `<line x1="${ci.I.x}" y1="${ci.I.y}" x2="${f.x}" y2="${f.y}" stroke="#be123c" stroke-width="2"/>`;
+          });
+          h += rightAngleMark(f1, ci.I, pC, 9, '#be123c');
+          h += `<circle cx="${ci.I.x}" cy="${ci.I.y}" r="8" fill="#e11d48" stroke="#fff" stroke-width="2"/>`;
+          h += `<text x="${ci.I.x + 12}" y="${ci.I.y - 8}" fill="#be123c" font-size="13" font-weight="900">內心 I</text>`;
+        }
+        if (beatIdx >= 3) {
+          const e = easeOutCubic(bp);
+          h += `<circle cx="${ci.I.x}" cy="${ci.I.y}" r="${ci.r * e}" fill="rgba(16,185,129,0.22)" stroke="#059669" stroke-width="3"/>`;
+          h += `<text x="${ci.I.x}" y="${ci.I.y + 4}" text-anchor="middle" fill="#065f46" font-size="12" font-weight="900">${Tplain('公園','Park')}</text>`;
+        }
+      } else {
+        // Act 3: Centroid G + Orthocentre H + Euler Line
+        const eA = { x: 280, y: 60 }, eB = { x: 165, y: 285 }, eC = { x: 550, y: 285 };
+        const ce = computeCentres(eA, eB, eC);
+        const mBC = mid(eB, eC), mAC = mid(eA, eC), mAB = mid(eA, eB);
+        h += `<polygon points="${eA.x},${eA.y} ${eB.x},${eB.y} ${eC.x},${eC.y}" fill="#f8fafc" stroke="#0f172a" stroke-width="3"/>`;
+        h += `<line x1="${eA.x}" y1="${eA.y}" x2="${mBC.x}" y2="${mBC.y}" stroke="#059669" stroke-width="2.2"/>`;
+        h += `<line x1="${eB.x}" y1="${eB.y}" x2="${mAC.x}" y2="${mAC.y}" stroke="#059669" stroke-width="2.2"/>`;
+        h += `<line x1="${eC.x}" y1="${eC.y}" x2="${mAB.x}" y2="${mAB.y}" stroke="#059669" stroke-width="2.2"/>`;
+        if (beatIdx >= 1) {
+          h += `<circle cx="${ce.G.x}" cy="${ce.G.y}" r="8" fill="#059669" stroke="#fff" stroke-width="2"/>`;
+          h += `<text x="${ce.G.x + 12}" y="${ce.G.y + 5}" fill="#047857" font-size="13" font-weight="900">G 形心 (2:1)</text>`;
+          h += `<text x="${(eA.x + ce.G.x)/2 - 18}" y="${(eA.y + ce.G.y)/2}" fill="#059669" font-size="12" font-weight="900">2 份</text>`;
+          h += `<text x="${(ce.G.x + mBC.x)/2 - 18}" y="${(ce.G.y + mBC.y)/2}" fill="#059669" font-size="12" font-weight="900">1 份</text>`;
+        }
+        if (beatIdx >= 2) {
+          const e = beatIdx > 2 ? 1 : easeOutCubic(bp);
+          const fA = footOfPerp(eA, eB, eC), fB = footOfPerp(eB, eA, eC), fC = footOfPerp(eC, eA, eB);
+          h += `<line x1="${eA.x}" y1="${eA.y}" x2="${eA.x + (fA.x - eA.x)*e}" y2="${eA.y + (fA.y - eA.y)*e}" stroke="#7c3aed" stroke-width="2.2" stroke-dasharray="5 3"/>`;
+          h += `<line x1="${eB.x}" y1="${eB.y}" x2="${eB.x + (fB.x - eB.x)*e}" y2="${eB.y + (fB.y - eB.y)*e}" stroke="#7c3aed" stroke-width="2.2" stroke-dasharray="5 3"/>`;
+          h += `<line x1="${eC.x}" y1="${eC.y}" x2="${eC.x + (fC.x - eC.x)*e}" y2="${eC.y + (fC.y - eC.y)*e}" stroke="#7c3aed" stroke-width="2.2" stroke-dasharray="5 3"/>`;
+          h += rightAngleMark(fA, eA, eC, 10, '#7c3aed');
+          h += `<circle cx="${ce.H.x}" cy="${ce.H.y}" r="8" fill="#7c3aed" stroke="#fff" stroke-width="2"/>`;
+          h += `<text x="${ce.H.x - 12}" y="${ce.H.y - 10}" text-anchor="end" fill="#6d28d9" font-size="13" font-weight="900">H 垂心</text>`;
+        }
+        if (beatIdx >= 3) {
+          const el = extendedLine(ce.O, ce.H, 60);
+          h += `<line x1="${el.x1}" y1="${el.y1}" x2="${el.x2}" y2="${el.y2}" stroke="#d97706" stroke-width="3.5" stroke-dasharray="8 5"/>`;
+          h += `<circle cx="${ce.O.x}" cy="${ce.O.y}" r="7.5" fill="#2563eb" stroke="#fff" stroke-width="2"/>`;
+          h += `<text x="${ce.O.x + 11}" y="${ce.O.y + 4}" fill="#1d4ed8" font-size="12" font-weight="900">O 外心</text>`;
+          h += `<rect x="440" y="28" width="240" height="36" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="2"/>`;
+          h += `<text x="560" y="51" text-anchor="middle" fill="#b45309" font-size="13" font-weight="900">歐拉線：O — G — H 共線！</text>`;
+        }
+      }
+
+      svg.innerHTML = h;
+    }
+
+    /* ========================================================================
+       7. STEP 2 — Step-by-Step Derivation
+       ======================================================================== */
+    function renderStep2(stage) {
+      const d = DERIV_DATA[App.derivTab];
+      const st = d.steps[App.derivStep];
+      stage.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-extrabold text-blue-600 uppercase">${T('第二步 · 逐步拆解原理', 'Step 2 · Step-by-Step Derivation')}</div>
+              <h2 class="text-xl sm:text-2xl font-black text-slate-900 mt-0.5">${T('點解三條線必定相交於同一點？', 'Why Do All 3 Lines Meet at One Point?')}</h2>
+            </div>
+            <div class="flex gap-2">
+              ${['O', 'I', 'G', 'H'].map(k => {
+                const it = DERIV_DATA[k];
+                const act = App.derivTab === k;
+                return `<button onclick="switchDerivTab('${k}')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold border transition ${
+                  act ? 'text-white shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                }" style="${act ? `background:${it.color};border-color:${it.color}` : ''}">${k} · ${k==='O'?Tplain('外心','O'):k==='I'?Tplain('內心','I'):k==='G'?Tplain('形心','G'):Tplain('垂心','H')}</button>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="grid lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-7 glass-card rounded-2xl p-4">
+              <svg id="derivSvg" viewBox="0 0 640 370" class="w-full h-auto block rounded-xl bg-slate-50/60 border border-slate-100"></svg>
+              <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex gap-1.5">
+                  ${[0,1,2,3].map(i => `
+                    <button onclick="setDerivStep(${i})" class="w-9 h-9 rounded-xl text-sm font-black border transition ${
+                      i === App.derivStep ? 'text-white shadow-sm' : i < App.derivStep ? 'bg-emerald-50 border-emerald-300 text-emerald-700' : 'bg-white border-slate-200 text-slate-500'
+                    }" style="${i === App.derivStep ? `background:${d.color};border-color:${d.color}` : ''}">${i+1}</button>
+                  `).join('')}
+                </div>
+                <div class="flex items-center gap-2">
+                  <button onclick="setDerivStep(${Math.max(0, App.derivStep-1)})" ${App.derivStep===0?'disabled':''} class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold disabled:opacity-40">← ${T('上一步','Prev')}</button>
+                  <button onclick="toggleDerivAuto()" class="px-3 py-1.5 rounded-xl text-xs font-bold border ${App.derivAuto ? 'bg-amber-50 border-amber-400 text-amber-700' : 'bg-white border-slate-200 text-slate-700'}">${App.derivAuto ? '⏸ ' + Tplain('暫停','Pause') : '▶ ' + Tplain('自動播放','Auto')}</button>
+                  <button onclick="setDerivStep(${Math.min(3, App.derivStep+1)})" ${App.derivStep===3?'disabled':''} class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white disabled:opacity-40">${T('下一步','Next')} →</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 flex flex-col gap-3">
+              <div class="glass-card rounded-2xl p-5 flex-1">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border text-xs font-extrabold ${d.badge}">
+                  <span>${T(d.nameZh, d.nameEn)}</span>
+                </div>
+                <h3 class="text-lg font-black text-slate-900 mt-3">${T(st.tZh, st.tEn)}</h3>
+                <p class="text-sm leading-relaxed text-slate-700 mt-2">${T(st.dZh.replace(/\$\\ell_1\$/g,'l₁').replace(/\$\\ell_2\$/g,'l₂'), st.dEn)}</p>
+                <div class="mt-4 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="text-[11px] font-extrabold text-slate-400 uppercase">${T('香港標準幾何理由','HK Standard Reason')}</div>
+                  <div class="text-sm font-bold text-slate-800 mt-0.5">${Tplain(d.reasonZh, d.reasonEn)}</div>
+                </div>
+                <div class="mt-4 space-y-1.5">
+                  ${d.steps.map((s, idx) => `
+                    <button onclick="setDerivStep(${idx})" class="w-full text-left px-3 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-2 ${
+                      idx === App.derivStep ? 'bg-blue-50 border-blue-300 text-blue-800' : 'bg-white border-slate-100 text-slate-500 hover:bg-slate-50'
+                    }">
+                      <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] ${idx <= App.derivStep ? 'bg-blue-600 text-white' : 'bg-slate-200 text-slate-600'}">${idx+1}</span>
+                      <span class="truncate">${Tplain(s.tZh.replace(/^步驟 \d：/,''), s.tEn.replace(/^Step \d: /,''))}</span>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+              <button onclick="goStep(3)" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold shadow-sm transition">
+                ${T('去動手實驗室驗證 →', 'Try It in the Interactive Lab →')}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+      drawDerivSvg();
+    }
+    function switchDerivTab(k) {
+      if (App.derivTimer) { clearInterval(App.derivTimer); App.derivTimer = null; App.derivAuto = false; }
+      App.derivTab = k;
+      App.derivStep = 0;
+      renderStep2(document.getElementById('mainStage'));
+    }
+    function setDerivStep(i) {
+      App.derivStep = clamp(i, 0, 3);
+      renderStep2(document.getElementById('mainStage'));
+    }
+    function toggleDerivAuto() {
+      App.derivAuto = !App.derivAuto;
+      if (App.derivTimer) { clearInterval(App.derivTimer); App.derivTimer = null; }
+      if (App.derivAuto) {
+        App.derivTimer = setInterval(() => {
+          if (App.step !== 2) { clearInterval(App.derivTimer); App.derivTimer = null; App.derivAuto = false; return; }
+          App.derivStep = (App.derivStep + 1) % 4;
+          renderStep2(document.getElementById('mainStage'));
+        }, 2600);
+      }
+      renderStep2(document.getElementById('mainStage'));
+    }
+    function drawDerivSvg() {
+      const svg = document.getElementById('derivSvg');
+      if (!svg) return;
+      const A = { x: 295, y: 60 }, B = { x: 145, y: 295 }, C = { x: 500, y: 295 };
+      const c = computeCentres(A, B, C);
+      const s = App.derivStep;
+      const tab = App.derivTab;
+      let h = `<polygon points="${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}" fill="#fff" stroke="#0f172a" stroke-width="3"/>`;
+      h += `<text x="${A.x}" y="${A.y-12}" text-anchor="middle" font-size="16" font-weight="900">A</text>`;
+      h += `<text x="${B.x-16}" y="${B.y+6}" text-anchor="middle" font-size="16" font-weight="900">B</text>`;
+      h += `<text x="${C.x+16}" y="${C.y+6}" text-anchor="middle" font-size="16" font-weight="900">C</text>`;
+
+      if (tab === 'O') {
+        const mAB = mid(A, B), mAC = mid(A, C), mBC = mid(B, C);
+        if (s >= 0) {
+          const l1 = extendedLine(mAB, c.O, 150);
+          h += `<line x1="${l1.x1}" y1="${l1.y1}" x2="${l1.x2}" y2="${l1.y2}" stroke="#2563eb" stroke-width="2.4"/>`;
+          h += rightAngleMark(mAB, A, c.O, 11, '#2563eb');
+          h += `<circle cx="${mAB.x}" cy="${mAB.y}" r="4.5" fill="#2563eb"/>`;
+        }
+        if (s >= 1) {
+          const l2 = extendedLine(mAC, c.O, 150);
+          h += `<line x1="${l2.x1}" y1="${l2.y1}" x2="${l2.x2}" y2="${l2.y2}" stroke="#2563eb" stroke-width="2.4"/>`;
+          h += rightAngleMark(mAC, A, c.O, 11, '#2563eb');
+          h += `<circle cx="${mAC.x}" cy="${mAC.y}" r="4.5" fill="#2563eb"/>`;
+        }
+        if (s >= 2) {
+          const l3 = extendedLine(mBC, c.O, 140);
+          h += `<line x1="${l3.x1}" y1="${l3.y1}" x2="${l3.x2}" y2="${l3.y2}" stroke="#93c5fd" stroke-width="2" stroke-dasharray="6 4"/>`;
+          h += `<line x1="${c.O.x}" y1="${c.O.y}" x2="${A.x}" y2="${A.y}" stroke="#f59e0b" stroke-width="2.2" stroke-dasharray="5 3"/>`;
+          h += `<line x1="${c.O.x}" y1="${c.O.y}" x2="${B.x}" y2="${B.y}" stroke="#f59e0b" stroke-width="2.2" stroke-dasharray="5 3"/>`;
+          h += `<line x1="${c.O.x}" y1="${c.O.y}" x2="${C.x}" y2="${C.y}" stroke="#f59e0b" stroke-width="2.2" stroke-dasharray="5 3"/>`;
+          h += `<circle cx="${c.O.x}" cy="${c.O.y}" r="8" fill="#2563eb" stroke="#fff" stroke-width="2.5"/>`;
+          h += `<text x="${c.O.x+12}" y="${c.O.y-8}" fill="#1d4ed8" font-size="14" font-weight="900">O</text>`;
+        }
+        if (s >= 3) {
+          h += `<circle cx="${c.O.x}" cy="${c.O.y}" r="${c.R}" fill="rgba(37,99,235,0.08)" stroke="#2563eb" stroke-width="2.8"/>`;
+        }
+      } else if (tab === 'I') {
+        const f1 = footOfPerp(c.I, B, C), f2 = footOfPerp(c.I, A, C), f3 = footOfPerp(c.I, A, B);
+        if (s >= 0) {
+          h += `<line x1="${B.x}" y1="${B.y}" x2="${c.I.x}" y2="${c.I.y}" stroke="#e11d48" stroke-width="2.4" stroke-dasharray="6 4"/>`;
+        }
+        if (s >= 1) {
+          h += `<line x1="${C.x}" y1="${C.y}" x2="${c.I.x}" y2="${c.I.y}" stroke="#e11d48" stroke-width="2.4" stroke-dasharray="6 4"/>`;
+        }
+        if (s >= 2) {
+          h += `<line x1="${A.x}" y1="${A.y}" x2="${c.I.x}" y2="${c.I.y}" stroke="#fda4af" stroke-width="2.2" stroke-dasharray="5 4"/>`;
+          [f1, f2, f3].forEach(f => {
+            h += `<line x1="${c.I.x}" y1="${c.I.y}" x2="${f.x}" y2="${f.y}" stroke="#be123c" stroke-width="2.2"/>`;
+            h += `<circle cx="${f.x}" cy="${f.y}" r="3.5" fill="#be123c"/>`;
+          });
+          h += rightAngleMark(f1, c.I, C, 9, '#be123c');
+          h += rightAngleMark(f2, c.I, C, 9, '#be123c');
+          h += rightAngleMark(f3, c.I, B, 9, '#be123c');
+          h += `<circle cx="${c.I.x}" cy="${c.I.y}" r="8" fill="#e11d48" stroke="#fff" stroke-width="2.5"/>`;
+          h += `<text x="${c.I.x+12}" y="${c.I.y-8}" fill="#be123c" font-size="14" font-weight="900">I</text>`;
+        }
+        if (s >= 3) {
+          h += `<circle cx="${c.I.x}" cy="${c.I.y}" r="${c.r}" fill="rgba(225,29,72,0.09)" stroke="#e11d48" stroke-width="2.8"/>`;
+        }
+      } else if (tab === 'G') {
+        const mBC = mid(B, C), mAC = mid(A, C), mAB = mid(A, B);
+        if (s >= 0) {
+          h += `<line x1="${A.x}" y1="${A.y}" x2="${mBC.x}" y2="${mBC.y}" stroke="#059669" stroke-width="2.6"/>`;
+          h += `<circle cx="${mBC.x}" cy="${mBC.y}" r="5" fill="#059669"/>`;
+          h += `<text x="${mBC.x}" y="${mBC.y+18}" text-anchor="middle" fill="#047857" font-size="13" font-weight="900">D</text>`;
+        }
+        if (s >= 1) {
+          h += `<line x1="${B.x}" y1="${B.y}" x2="${mAC.x}" y2="${mAC.y}" stroke="#059669" stroke-width="2.2"/>`;
+          h += `<line x1="${C.x}" y1="${C.y}" x2="${mAB.x}" y2="${mAB.y}" stroke="#059669" stroke-width="2.2"/>`;
+          h += `<circle cx="${mAC.x}" cy="${mAC.y}" r="4.5" fill="#059669"/>`;
+          h += `<circle cx="${mAB.x}" cy="${mAB.y}" r="4.5" fill="#059669"/>`;
+          h += `<text x="${mAC.x+14}" y="${mAC.y}" fill="#047857" font-size="13" font-weight="900">E</text>`;
+          h += `<text x="${mAB.x-14}" y="${mAB.y}" fill="#047857" font-size="13" font-weight="900">F</text>`;
+        }
+        if (s >= 2) {
+          h += `<circle cx="${c.G.x}" cy="${c.G.y}" r="8" fill="#059669" stroke="#fff" stroke-width="2.5"/>`;
+          h += `<text x="${c.G.x+12}" y="${c.G.y-6}" fill="#047857" font-size="14" font-weight="900">G</text>`;
+        }
+        if (s >= 3) {
+          h += `<line x1="${A.x}" y1="${A.y}" x2="${c.G.x}" y2="${c.G.y}" stroke="#047857" stroke-width="4.5"/>`;
+          h += `<line x1="${c.G.x}" y1="${c.G.y}" x2="${mBC.x}" y2="${mBC.y}" stroke="#f59e0b" stroke-width="4.5"/>`;
+          h += `<rect x="${(A.x+c.G.x)/2 - 28}" y="${(A.y+c.G.y)/2 - 12}" width="42" height="22" rx="6" fill="#047857"/>`;
+          h += `<text x="${(A.x+c.G.x)/2 - 7}" y="${(A.y+c.G.y)/2 + 4}" text-anchor="middle" fill="#fff" font-size="12" font-weight="900">2 份</text>`;
+          h += `<rect x="${(c.G.x+mBC.x)/2 - 28}" y="${(c.G.y+mBC.y)/2 - 8}" width="42" height="22" rx="6" fill="#d97706"/>`;
+          h += `<text x="${(c.G.x+mBC.x)/2 - 7}" y="${(c.G.y+mBC.y)/2 + 8}" text-anchor="middle" fill="#fff" font-size="12" font-weight="900">1 份</text>`;
+        }
+      } else {
+        const fA = footOfPerp(A, B, C), fB = footOfPerp(B, A, C), fC = footOfPerp(C, A, B);
+        if (s >= 0) {
+          h += `<line x1="${A.x}" y1="${A.y}" x2="${fA.x}" y2="${fA.y}" stroke="#7c3aed" stroke-width="2.6"/>`;
+          h += rightAngleMark(fA, A, C, 11, '#7c3aed');
+        }
+        if (s >= 1) {
+          h += `<line x1="${B.x}" y1="${B.y}" x2="${fB.x}" y2="${fB.y}" stroke="#7c3aed" stroke-width="2.4"/>`;
+          h += rightAngleMark(fB, B, C, 11, '#7c3aed');
+        }
+        if (s >= 2) {
+          h += `<line x1="${C.x}" y1="${C.y}" x2="${fC.x}" y2="${fC.y}" stroke="#7c3aed" stroke-width="2.2" stroke-dasharray="6 4"/>`;
+          h += rightAngleMark(fC, C, A, 11, '#7c3aed');
+          h += `<circle cx="${c.H.x}" cy="${c.H.y}" r="8" fill="#7c3aed" stroke="#fff" stroke-width="2.5"/>`;
+          h += `<text x="${c.H.x+12}" y="${c.H.y-8}" fill="#6d28d9" font-size="14" font-weight="900">H</text>`;
+        }
+        if (s >= 3) {
+          h += `<rect x="430" y="20" width="190" height="54" rx="10" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1.5"/>`;
+          h += `<text x="525" y="42" text-anchor="middle" fill="#6d28d9" font-size="12" font-weight="900">銳角：內 · 直角：頂點</text>`;
+          h += `<text x="525" y="61" text-anchor="middle" fill="#7c3aed" font-size="12" font-weight="800">鈍角：飛出三角形外面！</text>`;
+        }
+      }
+      svg.innerHTML = h;
+    }
+
+    /* ========================================================================
+       8. STEP 3 — Interactive Four-Centres Lab (Draggable Vertices + Missions)
+       ======================================================================== */
+    function renderStep3(stage) {
+      stage.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-extrabold text-blue-600 uppercase">${T('第三步 · 動手實驗室', 'Step 3 · Interactive Lab')}</div>
+              <h2 class="text-xl sm:text-2xl font-black text-slate-900 mt-0.5">${T('拖動頂點 A、B、C，親眼睇四心點走！', 'Drag A, B, C & Watch the 4 Centres Move!')}</h2>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${[
+                { k: 'acute', zh: '銳角', en: 'Acute' },
+                { k: 'right', zh: '直角', en: 'Right' },
+                { k: 'obtuse', zh: '鈍角', en: 'Obtuse' },
+                { k: 'iso', zh: '等腰', en: 'Isosceles' },
+                { k: 'equi', zh: '等邊', en: 'Equilateral' }
+              ].map(pr => `<button onclick="applyLabPreset('${pr.k}')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-blue-400 hover:text-blue-700 text-xs font-bold transition">${Tplain(pr.zh, pr.en)}</button>`).join('')}
+            </div>
+          </div>
+
+          <div class="grid lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-8 glass-card rounded-2xl p-3 sm:p-4">
+              <div class="flex flex-wrap gap-2 mb-3 text-xs font-bold">
+                ${[
+                  { k: 'O', lbl: '外心 O + 外接圓', col: 'blue' },
+                  { k: 'I', lbl: '內心 I + 內切圓', col: 'rose' },
+                  { k: 'G', lbl: '形心 G + 中線', col: 'emerald' },
+                  { k: 'H', lbl: '垂心 H + 高線', col: 'violet' },
+                  { k: 'euler', lbl: '歐拉線 O-G-H', col: 'amber' },
+                  { k: 'angles', lbl: '顯示角度', col: 'slate' }
+                ].map(t => `
+                  <label class="cursor-pointer select-none inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border transition ${
+                    App.labShow[t.k] ? `bg-${t.col}-50 border-${t.col}-400 text-${t.col}-700` : 'bg-white border-slate-200 text-slate-500'
+                  }">
+                    <input type="checkbox" class="accent-${t.col}-600" ${App.labShow[t.k] ? 'checked' : ''} onchange="toggleLabLayer('${t.k}')" />
+                    <span>${t.lbl}</span>
+                  </label>
+                `).join('')}
+              </div>
+              <svg id="labSvg" viewBox="0 0 700 440" class="w-full h-auto block rounded-xl bg-slate-50/70 border border-slate-200 touch-canvas"></svg>
+              <div class="mt-2 text-xs text-slate-500 flex items-center justify-between">
+                <span>💡 ${T('提示：按住藍綠色圓點 A / B / C 隨意拖曳（支援觸控）', 'Tip: Drag vertices A, B, C freely (touch supported)')}</span>
+                <span id="labTriTypeBadge" class="font-extrabold text-slate-700"></span>
+              </div>
+            </div>
+
+            <div class="lg:col-span-4 space-y-3">
+              <!-- Live Status Dashboard -->
+              <div class="glass-card rounded-2xl p-4">
+                <div class="text-xs font-extrabold text-slate-400 uppercase mb-2">${T('即時位置儀表板','Live Status Dashboard')}</div>
+                <div id="labStatusGrid" class="space-y-2 text-xs"></div>
+              </div>
+
+              <!-- 3 Interactive Missions -->
+              <div class="glass-card rounded-2xl p-4">
+                <div class="text-xs font-extrabold text-blue-600 uppercase mb-2">${T('3 個互動探索任務','3 Discovery Missions')}</div>
+                <div id="labMissionsBox" class="space-y-2 text-xs"></div>
+              </div>
+
+              <button onclick="goStep(4)" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-extrabold shadow-sm transition">
+                ${T('下一步：影片說明（粵語旁白）→', 'Next: Video Explanation →')}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      attachLabPointerEvents();
+      drawLab();
+    }
+    function toggleLabLayer(k) {
+      App.labShow[k] = !App.labShow[k];
+      renderStep3(document.getElementById('mainStage'));
+    }
+    function applyLabPreset(type) {
+      const presets = {
+        acute:  { A: { x: 340, y: 75 },  B: { x: 165, y: 350 }, C: { x: 540, y: 350 } },
+        right:  { A: { x: 190, y: 95 },  B: { x: 190, y: 340 }, C: { x: 520, y: 340 } },
+        obtuse: { A: { x: 235, y: 205 }, B: { x: 130, y: 345 }, C: { x: 560, y: 345 } },
+        iso:    { A: { x: 350, y: 70 },  B: { x: 200, y: 355 }, C: { x: 500, y: 355 } },
+        equi:   { A: { x: 350, y: 80 },  B: { x: 200, y: 340 }, C: { x: 500, y: 340 } }
+      };
+      const target = presets[type];
+      if (!target) return;
+      if (App.labAnimRaf) cancelAnimationFrame(App.labAnimRaf);
+      const start = JSON.parse(JSON.stringify(App.labPts));
+      const t0 = performance.now();
+      const dur = 360;
+      function anim(ts) {
+        const u = clamp((ts - t0) / dur, 0, 1);
+        const e = easeOutCubic(u);
+        ['A','B','C'].forEach(k => {
+          App.labPts[k].x = start[k].x + (target[k].x - start[k].x) * e;
+          App.labPts[k].y = start[k].y + (target[k].y - start[k].y) * e;
+        });
+        drawLab();
+        if (u < 1 && App.step === 3) App.labAnimRaf = requestAnimationFrame(anim);
+      }
+      App.labAnimRaf = requestAnimationFrame(anim);
+    }
+    function svgClientToCoords(svg, clientX, clientY) {
+      const pt = svg.createSVGPoint();
+      pt.x = clientX;
+      pt.y = clientY;
+      return pt.matrixTransform(svg.getScreenCTM().inverse());
+    }
+    function attachLabPointerEvents() {
+      const svg = document.getElementById('labSvg');
+      if (!svg) return;
+      svg.onpointerdown = e => {
+        const p = svgClientToCoords(svg, e.clientX, e.clientY);
+        let hit = null, minD = 28;
+        ['A','B','C'].forEach(k => {
+          const d = dist(p, App.labPts[k]);
+          if (d < minD) { minD = d; hit = k; }
+        });
+        if (hit) {
+          App.labDragKey = hit;
+          if (App.labAnimRaf) { cancelAnimationFrame(App.labAnimRaf); App.labAnimRaf = null; }
+          svg.setPointerCapture(e.pointerId);
+        }
+      };
+      svg.onpointermove = e => {
+        if (!App.labDragKey) return;
+        const p = svgClientToCoords(svg, e.clientX, e.clientY);
+        const next = { x: clamp(p.x, 45, 655), y: clamp(p.y, 45, 395) };
+        const copy = { ...App.labPts, [App.labDragKey]: next };
+        if (triArea(copy.A, copy.B, copy.C) > 1200) {
+          App.labPts[App.labDragKey] = next;
+          drawLab();
+        }
+      };
+      svg.onpointerup = svg.onpointercancel = () => { App.labDragKey = null; };
+    }
+    function drawLab() {
+      const svg = document.getElementById('labSvg');
+      if (!svg) return;
+      const { A, B, C } = App.labPts;
+      const g = computeCentres(A, B, C);
+      const maxAng = Math.max(g.angA, g.angB, g.angC);
+      const triKind = Math.abs(maxAng - 90) <= 1.8 ? 'right' : maxAng > 90 ? 'obtuse' : 'acute';
+
+      // Auto-check missions
+      const cO = classifyPoint(g.O, A, B, C, 6);
+      const cH = classifyPoint(g.H, A, B, C, 6);
+      if (cO === 'edge' || triKind === 'right') App.labMissions.edgeO = true;
+      if (cH === 'outside' || maxAng > 93) App.labMissions.outH = true;
+      if (dist(g.O, g.I) < 6 && dist(g.G, g.H) < 10) App.labMissions.coincide = true;
+
+      let h = '';
+      for (let x = 35; x < 700; x += 35) h += `<line x1="${x}" y1="0" x2="${x}" y2="440" stroke="#e2e8f0" stroke-width="0.7" opacity="0.6"/>`;
+      for (let y = 35; y < 440; y += 35) h += `<line x1="0" y1="${y}" x2="700" y2="${y}" stroke="#e2e8f0" stroke-width="0.7" opacity="0.6"/>`;
+
+      if (App.labShow.O) {
+        h += `<circle cx="${g.O.x}" cy="${g.O.y}" r="${Math.min(g.R, 800)}" fill="rgba(37,99,235,0.05)" stroke="#2563eb" stroke-width="2" stroke-dasharray="6 4"/>`;
+        [mid(A,B), mid(B,C), mid(C,A)].forEach(m => {
+          h += `<line x1="${m.x}" y1="${m.y}" x2="${g.O.x}" y2="${g.O.y}" stroke="#60a5fa" stroke-width="1.6"/>`;
+        });
+      }
+      if (App.labShow.I) {
+        h += `<circle cx="${g.I.x}" cy="${g.I.y}" r="${g.r}" fill="rgba(225,29,72,0.06)" stroke="#e11d48" stroke-width="2"/>`;
+        [A, B, C].forEach(v => {
+          h += `<line x1="${v.x}" y1="${v.y}" x2="${g.I.x}" y2="${g.I.y}" stroke="#fb7185" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+        });
+      }
+      if (App.labShow.G) {
+        h += `<line x1="${A.x}" y1="${A.y}" x2="${mid(B,C).x}" y2="${mid(B,C).y}" stroke="#059669" stroke-width="1.8"/>`;
+        h += `<line x1="${B.x}" y1="${B.y}" x2="${mid(A,C).x}" y2="${mid(A,C).y}" stroke="#059669" stroke-width="1.8"/>`;
+        h += `<line x1="${C.x}" y1="${C.y}" x2="${mid(A,B).x}" y2="${mid(A,B).y}" stroke="#059669" stroke-width="1.8"/>`;
+      }
+      if (App.labShow.H) {
+        const fA = footOfPerp(A, B, C), fB = footOfPerp(B, A, C), fC = footOfPerp(C, A, B);
+        h += `<line x1="${B.x}" y1="${B.y}" x2="${fA.x}" y2="${fA.y}" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="3 3"/>`;
+        h += `<line x1="${A.x}" y1="${A.y}" x2="${fB.x}" y2="${fB.y}" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="3 3"/>`;
+        h += `<line x1="${A.x}" y1="${A.y}" x2="${fC.x}" y2="${fC.y}" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="3 3"/>`;
+        h += `<line x1="${A.x}" y1="${A.y}" x2="${g.H.x}" y2="${g.H.y}" stroke="#7c3aed" stroke-width="1.7" stroke-dasharray="5 3"/>`;
+        h += `<line x1="${B.x}" y1="${B.y}" x2="${g.H.x}" y2="${g.H.y}" stroke="#7c3aed" stroke-width="1.7" stroke-dasharray="5 3"/>`;
+        h += `<line x1="${C.x}" y1="${C.y}" x2="${g.H.x}" y2="${g.H.y}" stroke="#7c3aed" stroke-width="1.7" stroke-dasharray="5 3"/>`;
+      }
+
+      // Main Triangle
+      h += `<polygon points="${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}" fill="rgba(255,255,255,0.45)" stroke="#0f172a" stroke-width="3"/>`;
+
+      if (App.labShow.euler && dist(g.O, g.H) > 3) {
+        const el = extendedLine(g.O, g.H, 45);
+        h += `<line x1="${el.x1}" y1="${el.y1}" x2="${el.x2}" y2="${el.y2}" stroke="#d97706" stroke-width="3" stroke-dasharray="8 4"/>`;
+      }
+
+      // Centre dots
+      const markers = [
+        { show: App.labShow.O, p: g.O, col: '#2563eb', lbl: 'O' },
+        { show: App.labShow.I, p: g.I, col: '#e11d48', lbl: 'I' },
+        { show: App.labShow.G, p: g.G, col: '#059669', lbl: 'G' },
+        { show: App.labShow.H, p: g.H, col: '#7c3aed', lbl: 'H' }
+      ];
+      markers.forEach(m => {
+        if (!m.show) return;
+        h += `<circle cx="${m.p.x}" cy="${m.p.y}" r="7.5" fill="${m.col}" stroke="#fff" stroke-width="2"/>`;
+        h += `<text x="${m.p.x+10}" y="${m.p.y-8}" fill="${m.col}" font-size="13" font-weight="900">${m.lbl}</text>`;
+      });
+
+      // Draggable vertices A, B, C
+      [
+        { k: 'A', p: A, ang: g.angA },
+        { k: 'B', p: B, ang: g.angB },
+        { k: 'C', p: C, ang: g.angC }
+      ].forEach(v => {
+        h += `<circle cx="${v.p.x}" cy="${v.p.y}" r="11" fill="#0f172a" stroke="#fff" stroke-width="3" class="drag-node"/>`;
+        h += `<text x="${v.p.x}" y="${v.p.y+4}" text-anchor="middle" fill="#fff" font-size="11" font-weight="900" pointer-events="none">${v.k}</text>`;
+        if (App.labShow.angles) {
+          h += `<text x="${v.p.x + (v.k==='B'?-24:v.k==='C'?24:0)}" y="${v.p.y + (v.k==='A'?-18:22)}" text-anchor="middle" fill="#334155" font-size="12" font-weight="800">${v.ang.toFixed(1)}°</text>`;
+        }
+      });
+
+      svg.innerHTML = h;
+
+      // Update Dashboard
+      const badge = document.getElementById('labTriTypeBadge');
+      if (badge) {
+        badge.textContent = triKind === 'right' ? Tplain('直角三角形 (Right △)','Right △') : triKind === 'obtuse' ? Tplain('鈍角三角形 (Obtuse △)','Obtuse △') : Tplain('銳角三角形 (Acute △)','Acute △');
+      }
+      const grid = document.getElementById('labStatusGrid');
+      if (grid) {
+        const clsText = s => s === 'inside'
+          ? `<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold">${Tplain('三角形內','Inside')}</span>`
+          : s === 'edge'
+          ? `<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 font-bold">${Tplain('邊 / 頂點上','On Edge')}</span>`
+          : `<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 font-bold">${Tplain('三角形外','Outside')}</span>`;
+        grid.innerHTML = [
+          { lbl: '外心 O', col: 'text-blue-700', st: classifyPoint(g.O, A, B, C, 6) },
+          { lbl: '內心 I', col: 'text-rose-700', st: classifyPoint(g.I, A, B, C, 6) },
+          { lbl: '形心 G', col: 'text-emerald-700', st: classifyPoint(g.G, A, B, C, 6) },
+          { lbl: '垂心 H', col: 'text-violet-700', st: classifyPoint(g.H, A, B, C, 6) }
+        ].map(row => `<div class="flex items-center justify-between py-1.5 px-2.5 rounded-xl bg-slate-50 border border-slate-100"><span class="font-extrabold ${row.col}">${row.lbl}</span>${clsText(row.st)}</div>`).join('')
+        + `<div class="pt-1 text-[11px] text-slate-500 font-semibold">∠A=${g.angA.toFixed(1)}° · ∠B=${g.angB.toFixed(1)}° · ∠C=${g.angC.toFixed(1)}°</div>`;
+      }
+
+      const mb = document.getElementById('labMissionsBox');
+      if (mb) {
+        mb.innerHTML = [
+          { ok: App.labMissions.edgeO, zh: '令外心 O 落在邊上（直角 △）', en: 'Put O on a side (Right △)' },
+          { ok: App.labMissions.outH, zh: '令垂心 H 跑到外面（鈍角 △）', en: 'Move H outside (Obtuse △)' },
+          { ok: App.labMissions.coincide, zh: '拉成等邊 △，令四心重合成一點', en: 'Equilateral △: merge all centres' }
+        ].map(m => `
+          <div class="flex items-center gap-2 p-2 rounded-xl border ${m.ok ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-600'}">
+            <span class="font-black text-sm">${m.ok ? '✓' : '○'}</span>
+            <span class="font-bold">${Tplain(m.zh, m.en)}</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    /* ========================================================================
+       9. STEP 4 — Video Explanation (NO "粵語慢速精講", Cantonese Voice + Real Embed)
+       ======================================================================== */
+    function renderStep4(stage) {
+      stage.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-extrabold text-blue-600 uppercase">${T('第四步 · 影片說明', 'Step 4 · Video Explanation')}</div>
+              <h2 class="text-xl sm:text-2xl font-black text-slate-900 mt-0.5">${T('三角形四心', '4 Centres of a Triangle')}</h2>
+            </div>
+            <div class="flex bg-white p-1 rounded-xl border border-slate-200 text-xs font-bold">
+              <button onclick="setVidMode('anim')" class="px-3 py-1.5 rounded-lg transition ${App.vidMode==='anim'?'bg-blue-600 text-white':'text-slate-600'}">🎬 ${Tplain('互動動畫解說','Animated Micro-Video')}</button>
+              <button onclick="setVidMode('real')" class="px-3 py-1.5 rounded-lg transition ${App.vidMode==='real'?'bg-blue-600 text-white':'text-slate-600'}">📹 ${Tplain('教師實拍影片','Teacher Video')}</button>
+            </div>
+          </div>
+          <div id="vidContainer"></div>
+          <div class="flex justify-end">
+            <button onclick="goStep(5)" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+              ${T('下一步：易錯排雷 →', 'Next: Trap Buster →')}
+            </button>
+          </div>
+        </div>
+      `;
+      initCantoneseVoiceEngine();
+      if (App.vidMode === 'anim') mountAnimVideo();
+      else mountRealVideo();
+    }
+    function setVidMode(m) {
+      cancelAllSpeech();
+      if (App.vidRaf) { cancelAnimationFrame(App.vidRaf); App.vidRaf = null; }
+      App.vidPlaying = false;
+      App.vidMode = m;
+      renderStep4(document.getElementById('mainStage'));
+    }
+    function mountAnimVideo() {
+      if (App.vidRaf) { cancelAnimationFrame(App.vidRaf); App.vidRaf = null; }
+      const box = document.getElementById('vidContainer');
+      if (!box) return;
+      box.innerHTML = `
+        <div class="glass-card rounded-2xl overflow-hidden border border-slate-800 bg-slate-950 text-white">
+          <div class="relative">
+            <svg id="vidSvg" viewBox="0 0 800 420" class="w-full h-auto block bg-slate-950"></svg>
+            <div id="vidSubOverlay" class="${App.vidSubs ? '' : 'hidden'} absolute inset-x-4 bottom-4 bg-black/75 backdrop-blur-sm border border-white/15 rounded-xl px-4 py-2.5 text-center text-sm sm:text-base font-medium leading-relaxed text-white"></div>
+          </div>
+
+          <!-- Controls -->
+          <div class="bg-slate-900 px-4 py-3 border-t border-slate-800 space-y-2.5">
+            <div class="flex items-center gap-3">
+              <button id="vidPlayBtn" class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-extrabold"></button>
+              <button id="vidReBtn" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold">↺</button>
+              <input id="vidScrub" type="range" min="0" max="72" step="0.1" value="${App.vidTime}" class="clean-range flex-1" />
+              <span id="vidTimeLbl" class="text-xs font-mono text-slate-300 w-24 text-right"></span>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="vidVoiceBtn" class="px-3 py-1.5 rounded-lg font-bold flex items-center gap-1.5 ${App.vidVoice?'bg-emerald-600 text-white':'bg-slate-800 text-slate-400'}">
+                  🔊 ${Tplain('粵語旁白','Cantonese')}: ${App.vidVoice?'ON':'OFF'}
+                </button>
+                <div id="vidWave" class="flex items-end gap-0.5 h-4 transition-opacity" style="opacity:0.2">
+                  <span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span>
+                </div>
+                <button onclick="testCantoneseSentence()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 font-bold">🎙️ ${Tplain('重讀本句 / 試聽粵語','Replay Line')}</button>
+                <button id="vidSubBtn" class="px-2.5 py-1.5 rounded-lg border font-bold ${App.vidSubs?'bg-blue-600/20 border-blue-400 text-blue-300':'border-slate-700 text-slate-400'}">CC</button>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="flex bg-slate-800 p-0.5 rounded-lg">
+                  ${[0.5, 0.75, 1.0, 1.25].map(sp => `
+                    <button onclick="setVidSpeed(${sp})" class="px-2 py-1 rounded-md font-bold ${App.vidSpeed===sp?'bg-blue-600 text-white':'text-slate-300'}">${sp}x</button>
+                  `).join('')}
+                </div>
+                <select id="vidVoiceSelect" class="bg-slate-950 text-slate-200 border border-slate-700 rounded-lg px-2 py-1 text-xs max-w-[190px]"></select>
+              </div>
+            </div>
+            <div id="vidVoiceTip" class="text-[11px]"></div>
+            <div class="flex flex-wrap gap-1.5 pt-1 border-t border-slate-800">
+              ${VID_SCENES.map(s => `
+                <button onclick="seekVid(${s.start})" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-300">${s.ch}</button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('vidPlayBtn').onclick = () => {
+        App.vidPlaying = !App.vidPlaying;
+        if (!App.vidPlaying) cancelAllSpeech();
+        else {
+          if (App.vidTime >= 71.9) App.vidTime = 0;
+          App.vidLastSpokenIdx = -1;
+        }
+        updateVidBtn();
+      };
+      document.getElementById('vidReBtn').onclick = () => {
+        App.vidTime = 0;
+        App.vidLastSpokenIdx = -1;
+        App.vidPlaying = true;
+        updateVidBtn();
+      };
+      document.getElementById('vidScrub').oninput = e => {
+        App.vidTime = Number(e.target.value);
+        App.vidLastSpokenIdx = -1;
+        cancelAllSpeech();
+        drawVidFrame();
+      };
+      document.getElementById('vidSubBtn').onclick = () => { App.vidSubs = !App.vidSubs; mountAnimVideo(); };
+      document.getElementById('vidVoiceBtn').onclick = () => {
+        App.vidVoice = !App.vidVoice;
+        if (!App.vidVoice) cancelAllSpeech();
+        App.vidLastSpokenIdx = -1;
+        mountAnimVideo();
+      };
+      const vs = document.getElementById('vidVoiceSelect');
+      if (vs) vs.onchange = e => { App.vidSelectedVoice = e.target.value; };
+
+      updateVoiceUIElements();
+      updateVidBtn();
+      drawVidFrame();
+      App.vidLastTs = performance.now();
+
+      function vloop(ts) {
+        if (App.step !== 4 || App.vidMode !== 'anim' || !document.getElementById('vidSvg')) return;
+        const dt = Math.max(0, Math.min(0.05, (ts - App.vidLastTs) / 1000));
+        App.vidLastTs = ts;
+        if (App.vidPlaying) {
+          App.vidTime = Math.min(72, App.vidTime + dt * App.vidSpeed);
+          if (App.vidTime >= 72) { App.vidPlaying = false; updateVidBtn(); }
+          const sc = document.getElementById('vidScrub');
+          if (sc) sc.value = App.vidTime;
+        }
+        drawVidFrame();
+        App.vidRaf = requestAnimationFrame(vloop);
+      }
+      App.vidRaf = requestAnimationFrame(vloop);
+    }
+    function setVidSpeed(sp) {
+      App.vidSpeed = sp;
+      mountAnimVideo();
+    }
+    function updateVidBtn() {
+      const b = document.getElementById('vidPlayBtn');
+      if (b) b.textContent = App.vidPlaying ? `⏸ ${Tplain('暫停','Pause')}` : `▶ ${Tplain('播放','Play')}`;
+    }
+    function seekVid(t) {
+      App.vidTime = t;
+      App.vidLastSpokenIdx = -1;
+      App.vidPlaying = true;
+      cancelAllSpeech();
+      updateVidBtn();
+      drawVidFrame();
+    }
+    function testCantoneseSentence() {
+      detectCantoneseVoices();
+      let idx = VID_SCENES.findIndex(s => App.vidTime >= s.start && App.vidTime < s.end);
+      if (idx === -1) idx = 0;
+      const prev = App.vidVoice;
+      App.vidVoice = true;
+      speakCantoneseText(VID_SCENES[idx].zh, App.vidSpeed, 'vid');
+      App.vidVoice = prev;
+    }
+    function drawVidFrame() {
+      const svg = document.getElementById('vidSvg');
+      if (!svg) return;
+      let idx = VID_SCENES.findIndex(s => App.vidTime >= s.start && App.vidTime < s.end);
+      if (idx === -1) idx = VID_SCENES.length - 1;
+      const sc = VID_SCENES[idx];
+
+      if (App.vidPlaying && App.vidVoice && App.vidLastSpokenIdx !== idx) {
+        App.vidLastSpokenIdx = idx;
+        speakCantoneseText(sc.zh, App.vidSpeed, 'vid');
+      }
+
+      const tl = document.getElementById('vidTimeLbl');
+      if (tl) tl.textContent = `${App.vidTime.toFixed(1)}s / 72s`;
+      const so = document.getElementById('vidSubOverlay');
+      if (so) so.innerHTML = App.lang === 'en' ? sc.en : App.lang === 'bi' ? `${sc.zh}<div class="text-xs text-slate-300 mt-0.5">${sc.en}</div>` : sc.zh;
+
+      const A = { x: 400, y: 80 }, B = { x: 210, y: 315 }, C = { x: 590, y: 315 };
+      const g = computeCentres(A, B, C);
+      let h = `<rect x="0" y="0" width="800" height="420" fill="#0f172a"/>`;
+      h += `<text x="28" y="34" fill="#94a3b8" font-size="13" font-weight="800">${idx+1}/12 · ${sc.ch}</text>`;
+
+      if (sc.mode === 'intro' || sc.mode === 'summary') {
+        h += `<text x="400" y="75" text-anchor="middle" fill="#F8FAFC" font-size="26" font-weight="900">${sc.mode==='intro'?Tplain('三角形四心','4 Centres of a Triangle'):Tplain('總結完成 · 準備易錯排雷！','Ready for Trap Buster!')}</text>`;
+        h += `<polygon points="${A.x},${A.y+35} ${B.x},${B.y+15} ${C.x},${C.y+15}" fill="rgba(59,130,246,0.12)" stroke="#E2E8F0" stroke-width="2.5"/>`;
+        if (sc.mode === 'summary') {
+          const A2={x:340,y:115}, B2={x:200,y:325}, C2={x:600,y:325};
+          const g2 = computeCentres(A2, B2, C2);
+          const el = extendedLine(g2.O, g2.H, 60);
+          h += `<line x1="${el.x1}" y1="${el.y1}" x2="${el.x2}" y2="${el.y2}" stroke="#fbbf24" stroke-width="3.5" stroke-dasharray="8 5"/>`;
+          [[g2.O,'#60a5fa','O'],[g2.G,'#34d399','G'],[g2.H,'#a78bfa','H']].forEach(([pt,col,l]) => {
+            h += `<circle cx="${pt.x}" cy="${pt.y}" r="8" fill="${col}" stroke="#fff" stroke-width="2"/>`;
+            h += `<text x="${pt.x+12}" y="${pt.y-8}" fill="${col}" font-size="14" font-weight="900">${l}</text>`;
+          });
+        } else {
+          [[g.O,'#60a5fa','O 外心'],[g.I,'#fb7185','I 內心'],[g.G,'#34d399','G 形心'],[g.H,'#a78bfa','H 垂心']].forEach(([pt,col,l], k) => {
+            h += `<circle cx="${pt.x}" cy="${pt.y+20}" r="7" fill="${col}" stroke="#fff" stroke-width="2"/>`;
+            h += `<text x="${pt.x+(k%2===0?14:-14)}" y="${pt.y+24+(k<2?-12:18)}" text-anchor="${k%2===0?'start':'end'}" fill="${col}" font-size="14" font-weight="900">${l}</text>`;
+          });
+        }
+      } else if (sc.mode.startsWith('circum')) {
+        const A2 = sc.mode==='circum3' ? {x:260,y:165} : A;
+        const B2 = sc.mode==='circum3' ? {x:190,y:310} : B;
+        const C2 = sc.mode==='circum3' ? {x:600,y:310} : C;
+        const g2 = computeCentres(A2, B2, C2);
+        h += `<polygon points="${A2.x},${A2.y} ${B2.x},${B2.y} ${C2.x},${C2.y}" fill="rgba(59,130,246,0.1)" stroke="#e2e8f0" stroke-width="2.5"/>`;
+        h += `<circle cx="${g2.O.x}" cy="${g2.O.y}" r="${g2.R}" fill="none" stroke="#60a5fa" stroke-width="2.5" stroke-dasharray="6 4"/>`;
+        h += `<circle cx="${g2.O.x}" cy="${g2.O.y}" r="8" fill="#3b82f6" stroke="#fff" stroke-width="2"/>`;
+        h += `<text x="${g2.O.x+14}" y="${g2.O.y-6}" fill="#93c5fd" font-size="15" font-weight="900">外心 O ${sc.mode==='circum3'?'(鈍角在外！)':''}</text>`;
+      } else if (sc.mode.startsWith('incentre')) {
+        h += `<polygon points="${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}" fill="rgba(244,63,94,0.1)" stroke="#e2e8f0" stroke-width="2.5"/>`;
+        h += `<circle cx="${g.I.x}" cy="${g.I.y}" r="${g.r}" fill="rgba(244,63,94,0.18)" stroke="#fb7185" stroke-width="2.8"/>`;
+        h += `<line x1="${A.x}" y1="${A.y}" x2="${g.I.x}" y2="${g.I.y}" stroke="#fda4af" stroke-dasharray="4 3"/>`;
+        h += `<line x1="${B.x}" y1="${B.y}" x2="${g.I.x}" y2="${g.I.y}" stroke="#fda4af" stroke-dasharray="4 3"/>`;
+        h += `<line x1="${C.x}" y1="${C.y}" x2="${g.I.x}" y2="${g.I.y}" stroke="#fda4af" stroke-dasharray="4 3"/>`;
+        h += `<circle cx="${g.I.x}" cy="${g.I.y}" r="8" fill="#e11d48" stroke="#fff" stroke-width="2"/>`;
+        h += `<text x="${g.I.x+14}" y="${g.I.y-6}" fill="#fda4af" font-size="15" font-weight="900">內心 I (永遠在內)</text>`;
+      } else if (sc.mode.startsWith('centroid')) {
+        const mBC = mid(B,C), mAC = mid(A,C), mAB = mid(A,B);
+        h += `<polygon points="${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}" fill="rgba(16,185,129,0.08)" stroke="#e2e8f0" stroke-width="2.5"/>`;
+        h += `<line x1="${A.x}" y1="${A.y}" x2="${mBC.x}" y2="${mBC.y}" stroke="#34d399" stroke-width="2.5"/>`;
+        h += `<line x1="${B.x}" y1="${B.y}" x2="${mAC.x}" y2="${mAC.y}" stroke="#34d399" stroke-width="2"/>`;
+        h += `<line x1="${C.x}" y1="${C.y}" x2="${mAB.x}" y2="${mAB.y}" stroke="#34d399" stroke-width="2"/>`;
+        h += `<circle cx="${g.G.x}" cy="${g.G.y}" r="8" fill="#10b981" stroke="#fff" stroke-width="2"/>`;
+        h += `<text x="${g.G.x+14}" y="${g.G.y-6}" fill="#6ee7b7" font-size="15" font-weight="900">形心 G (2 : 1)</text>`;
+      } else {
+        const A2 = sc.mode==='ortho2' ? {x:260,y:175} : A;
+        const B2 = sc.mode==='ortho2' ? {x:190,y:310} : B;
+        const C2 = sc.mode==='ortho2' ? {x:600,y:310} : C;
+        const g2 = computeCentres(A2, B2, C2);
+        h += `<polygon points="${A2.x},${A2.y} ${B2.x},${B2.y} ${C2.x},${C2.y}" fill="rgba(139,92,246,0.1)" stroke="#e2e8f0" stroke-width="2.5"/>`;
+        h += `<line x1="${A2.x}" y1="${A2.y}" x2="${g2.H.x}" y2="${g2.H.y}" stroke="#a78bfa" stroke-width="2.2" stroke-dasharray="5 3"/>`;
+        h += `<line x1="${B2.x}" y1="${B2.y}" x2="${g2.H.x}" y2="${g2.H.y}" stroke="#a78bfa" stroke-width="2.2" stroke-dasharray="5 3"/>`;
+        h += `<line x1="${C2.x}" y1="${C2.y}" x2="${g2.H.x}" y2="${g2.H.y}" stroke="#a78bfa" stroke-width="2.2" stroke-dasharray="5 3"/>`;
+        h += `<circle cx="${g2.H.x}" cy="${g2.H.y}" r="8" fill="#7c3aed" stroke="#fff" stroke-width="2"/>`;
+        h += `<text x="${g2.H.x+14}" y="${g2.H.y-6}" fill="#c4b5fd" font-size="15" font-weight="900">垂心 H</text>`;
+      }
+      svg.innerHTML = h;
+    }
+    function mountRealVideo() {
+      const box = document.getElementById('vidContainer');
+      if (!box) return;
+      box.innerHTML = `
+        <div class="grid lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-7 glass-card rounded-2xl p-4 space-y-3">
+            <div class="text-sm font-black text-slate-900">${T('嵌入 YouTube 或上載本機 MP4 實拍影片', 'Embed YouTube or Load Local MP4')}</div>
+            <div class="flex flex-wrap gap-2">
+              <input id="ytInput" type="text" placeholder="貼上 YouTube 連結..." class="flex-1 min-w-[180px] px-3 py-2 rounded-xl border border-slate-300 text-sm" value="${App.realVideoType==='youtube'?escHtml(App.realVideoUrl):''}" />
+              <button onclick="loadYouTubeUrl()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">${Tplain('載入連結','Load')}</button>
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+              <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">
+                📁 ${Tplain('選擇本機 MP4 影片','Choose Local MP4')}
+                <input type="file" accept="video/*" class="hidden" onchange="loadLocalVideo(this)" />
+              </label>
+              <span class="text-slate-500">${Tplain('本機影片預設 0.5x 慢速播放','Local video defaults to 0.5x speed')}</span>
+            </div>
+            <div id="realVidBox" class="aspect-video rounded-xl bg-slate-900 flex items-center justify-center text-slate-400 text-xs overflow-hidden">
+              ${App.realVideoUrl
+                ? App.realVideoType === 'youtube'
+                  ? `<iframe class="w-full h-full" src="${escHtml(App.realVideoUrl)}" allowfullscreen></iframe>`
+                  : `<video id="localVidEl" class="w-full h-full" src="${escHtml(App.realVideoUrl)}" controls></video>`
+                : Tplain('尚未載入實拍影片 · 可先使用左方「互動動畫解說」', 'No video loaded yet')}
+            </div>
+          </div>
+          <div class="lg:col-span-5 glass-card rounded-2xl p-4 space-y-2.5">
+            <div class="text-xs font-extrabold text-blue-600 uppercase">${T('4 段老師實拍提詞腳本','4-Part Teacher Filming Script')}</div>
+            ${[
+              '① 開場鉤子 (0:00–0:30)：用三張紙剪出三角形，問學生「想用手指頂住佢，邊點先唔會跌？」',
+              '② 外心示範 (0:30–1:30)：摺紙找出三邊中垂線，現場示範鈍角三角形嘅摺痕點飛出紙外。',
+              '③ 內心對比 (1:30–2:30)：用圓規畫出緊貼三邊嘅最大圓，強調永遠唔會走出三角形。',
+              '④ 考試貼士 (2:30–3:30)：提醒學生背口訣「中垂外、角平內、中線形、高線垂」。'
+            ].map(s => `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs leading-relaxed text-slate-700 font-medium">${s}</div>`).join('')}
+          </div>
+        </div>
+      `;
+      const lv = document.getElementById('localVidEl');
+      if (lv) lv.playbackRate = App.vidSpeed;
+    }
+    function loadYouTubeUrl() {
+      const raw = (document.getElementById('ytInput')?.value || '').trim();
+      const m = raw.match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{11})/);
+      if (m) {
+        App.realVideoType = 'youtube';
+        App.realVideoUrl = `https://www.youtube.com/embed/${m[1]}`;
+        mountRealVideo();
+      } else {
+        alert(Tplain('請輸入有效的 YouTube 連結', 'Please enter a valid YouTube URL'));
+      }
+    }
+    function loadLocalVideo(input) {
+      const f = input.files && input.files[0];
+      if (!f) return;
+      App.realVideoType = 'file';
+      App.realVideoUrl = URL.createObjectURL(f);
+      mountRealVideo();
+    }
+
+    /* ========================================================================
+       10. STEP 5 — Trap Buster (4 Interactive Misconception Bombs)
+       ======================================================================== */
+    function renderStep5(stage) {
+      const td = Object.values(App.trapDefused).filter(Boolean).length;
+      stage.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-extrabold text-rose-600 uppercase">${T('第五步 · 易錯排雷', 'Step 5 · Trap Buster')}</div>
+              <h2 class="text-xl sm:text-2xl font-black text-slate-900 mt-0.5">${T('香港考試 4 大高頻失分地雷', '4 High-Frequency HK Exam Traps')}</h2>
+            </div>
+            <span class="px-3.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-extrabold">${Tplain('已拆彈','Defused')}: ${td} / 4</span>
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-4">
+            <!-- Trap 1 -->
+            <div class="glass-card rounded-2xl p-4 space-y-3 border-2 ${App.trapDefused[0]?'border-emerald-300':'border-slate-200'}">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700">💣 地雷 1</span>
+                ${App.trapDefused[0] ? '<span class="text-xs font-black text-emerald-600">✓ 已排雷</span>' : ''}
+              </div>
+              <div class="text-sm font-black text-slate-900">${T('「四心一定全部喺三角形入面？」','Are all 4 centres always inside?')}</div>
+              <svg id="trap1Svg" viewBox="0 0 360 155" class="w-full h-auto rounded-xl bg-slate-50 border border-slate-200"></svg>
+              <div class="flex items-center gap-2 text-xs font-bold">
+                <span>∠B: <span id="trap1AngLbl">${App.trapAngle}°</span></span>
+                <input type="range" min="55" max="122" value="${App.trapAngle}" oninput="updateTrap1(this.value)" class="clean-range flex-1" />
+              </div>
+              <div class="flex gap-2">
+                <button onclick="answerTrap(0, false, 'right')" class="flex-1 py-2 rounded-xl border text-xs font-bold ${App.trapAnswers[0]==='wrong'?'bg-rose-50 border-rose-300':''}">❌ 全部都在內</button>
+                <button onclick="answerTrap(0, true, 'ok')" class="flex-1 py-2 rounded-xl border text-xs font-bold ${App.trapDefused[0]?'bg-emerald-600 text-white border-emerald-600':'bg-white border-slate-200 hover:border-blue-400'}">✅ 外心與垂心會出界</button>
+              </div>
+              <div id="trapMsg0" class="text-xs font-semibold"></div>
+            </div>
+
+            <!-- Trap 2 -->
+            <div class="glass-card rounded-2xl p-4 space-y-3 border-2 ${App.trapDefused[1]?'border-emerald-300':'border-slate-200'}">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700">💣 地雷 2</span>
+                ${App.trapDefused[1] ? '<span class="text-xs font-black text-emerald-600">✓ 已排雷</span>' : ''}
+              </div>
+              <div class="text-sm font-black text-slate-900">${T('「外心到三條邊距離相等？」','Is Circumcentre O equidistant from the 3 sides?')}</div>
+              <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 font-medium leading-relaxed">
+                記住對照：<br/>• <strong>外心 O</strong>（外接圓）→ 等距於三個<strong>頂點</strong>（OA = OB = OC）<br/>• <strong>內心 I</strong>（內切圓）→ 等距於三條<strong>邊</strong>（垂直距離）
+              </div>
+              <div class="flex gap-2">
+                <button onclick="answerTrap(1, true, 'ok')" class="flex-1 py-2 rounded-xl border text-xs font-bold ${App.trapDefused[1]?'bg-emerald-600 text-white border-emerald-600':'bg-white border-slate-200 hover:border-blue-400'}">✅ 錯！那是內心 I</button>
+                <button onclick="answerTrap(1, false, 'wrong')" class="flex-1 py-2 rounded-xl border text-xs font-bold bg-white border-slate-200">❌ 正確</button>
+              </div>
+              <div id="trapMsg1" class="text-xs font-semibold"></div>
+            </div>
+
+            <!-- Trap 3 -->
+            <div class="glass-card rounded-2xl p-4 space-y-3 border-2 ${App.trapDefused[2]?'border-emerald-300':'border-slate-200'}">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700">💣 地雷 3</span>
+                ${App.trapDefused[2] ? '<span class="text-xs font-black text-emerald-600">✓ 已排雷</span>' : ''}
+              </div>
+              <div class="text-sm font-black text-slate-900">${T('「形心 G 把中線 AD 分成 AG:GD = 1:2？」','Centroid G splits AD as AG:GD = 1:2?')}</div>
+              <div class="flex items-center gap-1 p-3 bg-emerald-50 rounded-xl border border-emerald-200 text-xs font-black text-emerald-800">
+                <span class="px-2 py-1 rounded bg-emerald-600 text-white">A</span>
+                <span class="flex-[2] h-2 bg-emerald-500 rounded"></span>
+                <span class="px-2 py-1 rounded bg-amber-500 text-white">G</span>
+                <span class="flex-1 h-2 bg-amber-400 rounded"></span>
+                <span class="px-2 py-1 rounded bg-slate-700 text-white">D</span>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="answerTrap(2, false, 'wrong')" class="flex-1 py-2 rounded-xl border text-xs font-bold bg-white border-slate-200">AG : GD = 1 : 2</button>
+                <button onclick="answerTrap(2, true, 'ok')" class="flex-1 py-2 rounded-xl border text-xs font-bold ${App.trapDefused[2]?'bg-emerald-600 text-white border-emerald-600':'bg-white border-slate-200 hover:border-blue-400'}">AG : GD = 2 : 1</button>
+              </div>
+              <div id="trapMsg2" class="text-xs font-semibold"></div>
+            </div>
+
+            <!-- Trap 4 -->
+            <div class="glass-card rounded-2xl p-4 space-y-3 border-2 ${App.trapDefused[3]?'border-emerald-300':'border-slate-200'}">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700">💣 地雷 4</span>
+                ${App.trapDefused[3] ? '<span class="text-xs font-black text-emerald-600">✓ 已排雷</span>' : ''}
+              </div>
+              <div class="text-sm font-black text-slate-900">${T('「鈍角三角形嘅高線硬要畫喺底邊裡面？」','Must altitudes always land inside the base?')}</div>
+              <div class="flex gap-2">
+                <button onclick="toggleTrap4(false)" class="px-3 py-1 rounded-lg border text-xs font-bold ${!App.trap4ShowCorrect?'bg-rose-50 border-rose-400 text-rose-700':'bg-white border-slate-200'}">錯誤畫法</button>
+                <button onclick="toggleTrap4(true)" class="px-3 py-1 rounded-lg border text-xs font-bold ${App.trap4ShowCorrect?'bg-emerald-50 border-emerald-400 text-emerald-700':'bg-white border-slate-200'}">正確畫法（延長線）</button>
+              </div>
+              <svg id="trap4Svg" viewBox="0 0 360 130" class="w-full h-auto rounded-xl bg-slate-50 border border-slate-200"></svg>
+              <button onclick="answerTrap(3, true, 'ok')" class="w-full py-2 rounded-xl border text-xs font-bold ${App.trapDefused[3]?'bg-emerald-600 text-white border-emerald-600':'bg-white border-slate-200 hover:border-blue-400'}">✅ 我明白：要向底邊延長線畫垂直線</button>
+              <div id="trapMsg3" class="text-xs font-semibold"></div>
+            </div>
+          </div>
+
+          <div class="flex justify-end">
+            <button onclick="goStep(6)" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">
+              ${T('最後一步：互動微測試 →', 'Final Step: Interactive Micro-Quiz →')}
+            </button>
+          </div>
+        </div>
+      `;
+      drawTrap1();
+      drawTrap4();
+      [0,1,2,3].forEach(i => {
+        if (App.trapDefused[i]) {
+          const el = document.getElementById(`trapMsg${i}`);
+          if (el) el.innerHTML = `<span class="text-emerald-700">✓ 拆彈成功！掌握正確概念！</span>`;
+        }
+      });
+    }
+    function updateTrap1(val) {
+      App.trapAngle = Number(val);
+      const lbl = document.getElementById('trap1AngLbl');
+      if (lbl) lbl.textContent = `${val}°`;
+      drawTrap1();
+    }
+    function drawTrap1() {
+      const svg = document.getElementById('trap1Svg');
+      if (!svg) return;
+      const rad = (App.trapAngle * Math.PI) / 180;
+      const B = { x: 140, y: 120 }, C = { x: 280, y: 120 };
+      const A = { x: B.x + Math.cos(rad) * 85, y: B.y - Math.sin(rad) * 85 };
+      const g = computeCentres(A, B, C);
+      let h = `<polygon points="${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}" fill="#fff" stroke="#0f172a" stroke-width="2.5"/>`;
+      [[g.O,'#2563eb','O'],[g.I,'#e11d48','I'],[g.G,'#059669','G'],[g.H,'#7c3aed','H']].forEach(([p,col,l]) => {
+        h += `<circle cx="${p.x}" cy="${p.y}" r="5.5" fill="${col}" stroke="#fff" stroke-width="1.5"/>`;
+        h += `<text x="${p.x+7}" y="${p.y-4}" fill="${col}" font-size="11" font-weight="900">${l}</text>`;
+      });
+      svg.innerHTML = h;
+    }
+    function toggleTrap4(show) {
+      App.trap4ShowCorrect = show;
+      renderStep5(document.getElementById('mainStage'));
+    }
+    function drawTrap4() {
+      const svg = document.getElementById('trap4Svg');
+      if (!svg) return;
+      const A = { x: 95, y: 30 }, B = { x: 155, y: 100 }, C = { x: 295, y: 100 };
+      let h = `<polygon points="${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}" fill="#fff" stroke="#0f172a" stroke-width="2.5"/>`;
+      if (!App.trap4ShowCorrect) {
+        h += `<line x1="${A.x}" y1="${A.y}" x2="210" y2="100" stroke="#e11d48" stroke-width="2.5" stroke-dasharray="5 3"/>`;
+        h += `<text x="200" y="26" fill="#be123c" font-size="12" font-weight="900">✗ 呢條根本唔係 90°！</text>`;
+      } else {
+        const fA = footOfPerp(A, B, C);
+        h += `<line x1="${fA.x-20}" y1="${fA.y}" x2="${B.x}" y2="${B.y}" stroke="#64748b" stroke-width="2" stroke-dasharray="4 4"/>`;
+        h += `<line x1="${A.x}" y1="${A.y}" x2="${fA.x}" y2="${fA.y}" stroke="#059669" stroke-width="2.6"/>`;
+        h += rightAngleMark(fA, A, C, 9, '#059669');
+        h += `<text x="200" y="26" fill="#047857" font-size="12" font-weight="900">✓ 延長底邊，真正垂直 90°！</text>`;
+      }
+      svg.innerHTML = h;
+    }
+    function answerTrap(idx, isCorrect) {
+      if (isCorrect) {
+        App.trapDefused[idx] = true;
+        renderAll();
+      } else {
+        const el = document.getElementById(`trapMsg${idx}`);
+        if (el) el.innerHTML = `<span class="text-rose-600">✗ 再諗諗！試下望清楚上面個圖。</span>`;
+      }
+    }
+
+    /* ========================================================================
+       11. STEP 6 — Interactive Micro-Quiz (Includes Q2 Live Drag Challenge!)
+       ======================================================================== */
+    const QUIZ_QS = [
+      {
+        type: 'mcq',
+        qZh: 'Q1. 哪一個中心到三角形三條邊的垂直距離相等，並可畫出內切圓？',
+        qEn: 'Q1. Which centre is equidistant from all 3 sides and centres the incircle?',
+        opts: ['外心 (O)', '內心 (I)', '形心 (G)', '垂心 (H)'],
+        ans: 1,
+        expZh: '內心 I 是三條角平分線的交點，到三邊垂直距離相等，是最大內切圓的圓心。'
+      },
+      {
+        type: 'drag',
+        qZh: 'Q2. 【實戰操作題】拖動頂點 C，令外心 O 精準落喺邊 AB 上（即令 ∠C ≈ 90° ± 2.5°）！',
+        qEn: 'Q2. [Hands-on] Drag vertex C so circumcentre O lands on side AB (∠C ≈ 90°)!',
+        expZh: '當 ∠C = 90°（直角三角形），外心 O 就會準確坐落喺斜邊 AB 嘅中點！'
+      },
+      {
+        type: 'mcq',
+        qZh: 'Q3. 若 G 是 △ABC 的形心，中線 AD 全長 12 cm，則線段 AG 的長度是多少？',
+        qEn: 'Q3. If G is the centroid and median AD = 12 cm, what is AG?',
+        opts: ['4 cm', '6 cm', '8 cm', '9 cm'],
+        ans: 2,
+        expZh: '形心把中線分成 AG : GD = 2 : 1，所以 AG = 12 × (2/3) = 8 cm。'
+      },
+      {
+        type: 'mcq',
+        qZh: 'Q4. 在鈍角三角形中，哪兩粒中心會位於三角形外部？',
+        qEn: 'Q4. In an obtuse triangle, which two centres lie outside?',
+        opts: ['內心與形心', '外心與內心', '外心與垂心', '形心與垂心'],
+        ans: 2,
+        expZh: '內心 I 同形心 G 永遠在三角形內部；鈍角時只有外心 O 同垂心 H 會跑到外部。'
+      },
+      {
+        type: 'mcq',
+        qZh: 'Q5. 在任何非等邊三角形中，O、G、H 三點共線稱為「歐拉線」，邊一點位於中間？',
+        qEn: 'Q5. On the Euler line connecting O, G and H, which point lies in the middle?',
+        opts: ['外心 O', '形心 G', '垂心 H', '內心 I'],
+        ans: 1,
+        expZh: '記住順序 O — G — H，形心 G 永遠夾在 O 同 H 中間，而且 OG : GH = 1 : 2！'
+      }
+    ];
+
+    function renderStep6(stage) {
+      if (App.quizDone) {
+        const score = countQuizScore();
+        stage.innerHTML = `
+          <div class="max-w-xl mx-auto glass-card rounded-3xl p-8 text-center space-y-4">
+            <div class="text-5xl">${score >= 4 ? '🎉' : score >= 2 ? '💪' : '📘'}</div>
+            <div class="text-xs font-extrabold text-blue-600 uppercase">${T('成績總結卡','Score Summary')}</div>
+            <h2 class="text-3xl font-black text-slate-900">${score} / 5</h2>
+            <p class="text-sm text-slate-600 leading-relaxed">
+              ${score === 5 ? '滿分通關！你已經徹底掌握香港中三「三角形四心」核心概念與性質！'
+                : score >= 3 ? '做得好好！睇番唔熟嘅題目解釋，好快就可以穩奪滿分。'
+                : '唔緊要！建議返去「第二步」同「動手實驗室」再玩一陣，直覺建立咗就會好易記。'}
+            </p>
+            <div class="flex justify-center gap-3 pt-2">
+              <button onclick="resetQuiz()" class="px-5 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-bold hover:bg-blue-700">↺ ${Tplain('重做微測','Retry Quiz')}</button>
+              <button onclick="goStep(3)" class="px-5 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-bold hover:bg-slate-50">${Tplain('返回實驗室','Back to Lab')}</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const q = QUIZ_QS[App.quizIdx];
+      const rec = App.quizAnswers[App.quizIdx];
+
+      stage.innerHTML = `
+        <div class="max-w-3xl mx-auto space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-xs font-extrabold text-blue-600 uppercase">${T('第六步 · 互動微測試','Step 6 · Micro-Quiz')}</div>
+              <h2 class="text-xl font-black text-slate-900 mt-0.5">${Tplain(`題目 ${App.quizIdx+1} / 5`, `Question ${App.quizIdx+1} / 5`)}</h2>
+            </div>
+            <div class="flex gap-1.5">
+              ${QUIZ_QS.map((_, i) => {
+                const r = App.quizAnswers[i];
+                return `<button onclick="jumpQuiz(${i})" class="w-8 h-8 rounded-lg text-xs font-black border ${
+                  i===App.quizIdx ? 'bg-blue-600 text-white border-blue-600'
+                  : r ? (r.correct ? 'bg-emerald-50 border-emerald-300 text-emerald-700' : 'bg-rose-50 border-rose-300 text-rose-700')
+                  : 'bg-white border-slate-200 text-slate-500'
+                }">${i+1}</button>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+            <h3 class="text-base sm:text-lg font-black text-slate-900 leading-snug">${T(q.qZh, q.qEn)}</h3>
+
+            ${q.type === 'mcq' ? `
+              <div class="grid sm:grid-cols-2 gap-2.5">
+                ${q.opts.map((opt, idx) => {
+                  let cls = 'bg-white border-slate-200 hover:border-blue-400 text-slate-800';
+                  if (rec) {
+                    if (idx === q.ans) cls = 'bg-emerald-50 border-emerald-500 text-emerald-800';
+                    else if (idx === rec.val && !rec.correct) cls = 'bg-rose-50 border-rose-500 text-rose-800';
+                  }
+                  return `<button onclick="submitQuizMcq(${idx})" ${rec?'disabled':''} class="p-3.5 rounded-xl border-2 text-left text-sm font-bold transition ${cls}">${String.fromCharCode(65+idx)}. ${opt}</button>`;
+                }).join('')}
+              </div>
+            ` : `
+              <div class="space-y-3">
+                <svg id="quizDragSvg" viewBox="0 0 560 320" class="w-full h-auto rounded-xl bg-slate-50 border border-slate-200 touch-canvas"></svg>
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span id="quizAngleHint" class="font-extrabold text-slate-700"></span>
+                  <button onclick="checkQuizDrag()" ${rec?'disabled':''} class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold disabled:opacity-40">✅ ${Tplain('驗證答案','Verify Position')}</button>
+                </div>
+              </div>
+            `}
+
+            ${rec ? `
+              <div class="p-3.5 rounded-xl border text-sm font-medium ${rec.correct ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-800'}">
+                <strong>${rec.correct ? '✓ 答啱咗！' : '✗ 爭少少！'}</strong> ${q.expZh}
+              </div>
+            ` : ''}
+
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+              <button onclick="jumpQuiz(${Math.max(0, App.quizIdx-1)})" ${App.quizIdx===0?'disabled':''} class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold disabled:opacity-40">← ${Tplain('上一題','Prev')}</button>
+              ${App.quizIdx < 4
+                ? `<button onclick="jumpQuiz(${App.quizIdx+1})" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">${Tplain('下一題','Next')} →</button>`
+                : `<button onclick="finishQuiz()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">${Tplain('查看成績總結','View Summary')} →</button>`
+              }
+            </div>
+          </div>
+        </div>
+      `;
+
+      if (q.type === 'drag') {
+        attachQuizDrag();
+        drawQuizDrag();
+      }
+    }
+    function submitQuizMcq(idx) {
+      const q = QUIZ_QS[App.quizIdx];
+      App.quizAnswers[App.quizIdx] = { correct: idx === q.ans, val: idx };
+      renderAll();
+    }
+    function jumpQuiz(i) {
+      App.quizIdx = clamp(i, 0, 4);
+      renderStep6(document.getElementById('mainStage'));
+    }
+    function finishQuiz() {
+      App.quizDone = true;
+      renderAll();
+    }
+    function resetQuiz() {
+      App.quizAnswers = {};
+      App.quizIdx = 0;
+      App.quizDone = false;
+      App.quizDragC = { x: 460, y: 120 };
+      renderAll();
+    }
+    function attachQuizDrag() {
+      const svg = document.getElementById('quizDragSvg');
+      if (!svg) return;
+      svg.onpointerdown = e => {
+        if (App.quizAnswers[1]) return;
+        const p = svgClientToCoords(svg, e.clientX, e.clientY);
+        if (dist(p, App.quizDragC) < 32) {
+          App.quizDragging = true;
+          svg.setPointerCapture(e.pointerId);
+        }
+      };
+      svg.onpointermove = e => {
+        if (!App.quizDragging) return;
+        const p = svgClientToCoords(svg, e.clientX, e.clientY);
+        App.quizDragC = { x: clamp(p.x, 45, 515), y: clamp(p.y, 40, 240) };
+        drawQuizDrag();
+      };
+      svg.onpointerup = svg.onpointercancel = () => { App.quizDragging = false; };
+    }
+    function drawQuizDrag() {
+      const svg = document.getElementById('quizDragSvg');
+      if (!svg) return;
+      const A = { x: 150, y: 265 }, B = { x: 410, y: 265 }, C = App.quizDragC;
+      const g = computeCentres(A, B, C);
+      const midAB = mid(A, B);
+      const ok = Math.abs(g.angC - 90) <= 2.5;
+      let h = '';
+      // Hint semicircle (Thales circle)
+      h += `<path d="M ${A.x} ${A.y} A 130 130 0 0 1 ${B.x} ${B.y}" fill="none" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="5 5"/>`;
+      h += `<circle cx="${g.O.x}" cy="${g.O.y}" r="${g.R}" fill="rgba(37,99,235,0.05)" stroke="#60a5fa" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+      h += `<polygon points="${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}" fill="rgba(255,255,255,0.75)" stroke="#0f172a" stroke-width="2.5"/>`;
+      h += `<circle cx="${g.O.x}" cy="${g.O.y}" r="7.5" fill="${ok?'#059669':'#2563eb'}" stroke="#fff" stroke-width="2"/>`;
+      h += `<text x="${g.O.x+10}" y="${g.O.y-6}" fill="${ok?'#047857':'#1d4ed8'}" font-size="13" font-weight="900">O</text>`;
+      h += `<circle cx="${A.x}" cy="${A.y}" r="7" fill="#0f172a"/><text x="${A.x-14}" y="${A.y+5}" font-size="13" font-weight="900">A</text>`;
+      h += `<circle cx="${B.x}" cy="${B.y}" r="7" fill="#0f172a"/><text x="${B.x+10}" y="${B.y+5}" font-size="13" font-weight="900">B</text>`;
+      h += `<circle cx="${midAB.x}" cy="${midAB.y}" r="4" fill="#94a3b8"/>`;
+      h += `<circle cx="${C.x}" cy="${C.y}" r="11" fill="#e11d48" stroke="#fff" stroke-width="3" class="drag-node"/>`;
+      h += `<text x="${C.x}" y="${C.y+4}" text-anchor="middle" fill="#fff" font-size="11" font-weight="900" pointer-events="none">C</text>`;
+      svg.innerHTML = h;
+      const hint = document.getElementById('quizAngleHint');
+      if (hint) hint.innerHTML = `∠C = <span class="${ok?'text-emerald-600':'text-blue-700'}">${g.angC.toFixed(1)}°</span> ${ok ? '· 🎯 外心已落喺 AB 上！' : '· 提示：沿虛線半圓調整 C'}`;
+    }
+    function checkQuizDrag() {
+      const A = { x: 150, y: 265 }, B = { x: 410, y: 265 }, C = App.quizDragC;
+      const g = computeCentres(A, B, C);
+      const ok = Math.abs(g.angC - 90) <= 2.5;
+      App.quizAnswers[1] = { correct: ok, val: g.angC.toFixed(1) };
+      renderAll();
+    }
+
+    /* ========================================================================
+       12. Boot
+       ======================================================================== */
+    window.onload = () => {
+      renderAll();
+      initCantoneseVoiceEngine();
+    };
+  </script>
+</body>
+</html>
